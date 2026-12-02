@@ -1,0 +1,117 @@
+{
+  "manifest_version": "0.3",
+  "name": "dream-atlas",
+  "display_name": "Dream Atlas",
+  "version": "0.6.1",
+  "description": "Log dreams, life events and map locations into your local Dream Atlas database by talking to Claude.",
+  "long_description": "Dream Atlas keeps a structured dream journal tied to a map of your dream world. This extension lets Claude read and write that database: log a dream from a chat (a rough quadrant is enough in the morning), place it on the map later, add life events, and ask for summaries. Every tag comes from research-based vocabularies (Hall and Van de Castle, the Typical Dreams Questionnaire, the Willcox Feeling Wheel, WHOQOL). New terms stay proposed until you approve them. There is no delete tool: deleting happens only in the app. The database stays on this computer.",
+  "author": {
+    "name": "Aleksandar Narancic"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "DREAM_ATLAS_DIR": "${user_config.data_folder}",
+        "NODE_NO_WARNINGS": "1"
+      }
+    }
+  },
+  "user_config": {
+    "data_folder": {
+      "type": "directory",
+      "title": "Data folder",
+      "description": "Where the live database lives. Pick a local folder that OneDrive, Dropbox or Google Drive does NOT sync; backups go to the cloud separately.",
+      "default": "${HOME}/DreamAtlas",
+      "required": true
+    }
+  },
+  "tools": [
+    {
+      "name": "status",
+      "description": "Database location, counts, dreams waiting to be placed, warnings"
+    },
+    {
+      "name": "list_vocabulary",
+      "description": "Vocabulary lists and their terms"
+    },
+    {
+      "name": "find_places",
+      "description": "Search regions and places on the map"
+    },
+    {
+      "name": "log_dream",
+      "description": "Log a new dream with all its structured parts"
+    },
+    {
+      "name": "get_dream",
+      "description": "Everything stored for one dream"
+    },
+    {
+      "name": "update_dream",
+      "description": "Change or add to a logged dream"
+    },
+    {
+      "name": "list_to_place",
+      "description": "Dreams logged with only a quadrant"
+    },
+    {
+      "name": "place_dream_location",
+      "description": "Give a rough location an exact position"
+    },
+    {
+      "name": "recent_dreams",
+      "description": "Latest dreams with mood, themes and location"
+    },
+    {
+      "name": "add_life_event",
+      "description": "Log a waking-life event with triplets"
+    },
+    {
+      "name": "propose_term",
+      "description": "Suggest a new vocabulary term (needs approval)"
+    },
+    {
+      "name": "approve_term",
+      "description": "Activate a proposed term the user approved"
+    },
+    {
+      "name": "map_summary",
+      "description": "Region or quadrant summaries"
+    },
+    {
+      "name": "habit_stats",
+      "description": "Evening habits compared: recall, lucidity, nightmares and mood with and without each habit"
+    },
+    {
+      "name": "log_evening",
+      "description": "Record the evening before a night: bedtime and habits"
+    }
+  ],
+  "keywords": [
+    "dreams",
+    "journal",
+    "lucid dreaming",
+    "map",
+    "sqlite"
+  ],
+  "compatibility": {
+    "platforms": [
+      "win32",
+      "darwin"
+    ],
+    "runtimes": {
+      "node": ">=22.13.0"
+    }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/edhemKod/dream-atlas-app.git"
+  }
+}

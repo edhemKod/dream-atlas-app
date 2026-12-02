@@ -1,0 +1,58 @@
+{
+  "source": "Osgood semantic differential: Evaluation, Potency, Activity (Osgood, Suci & Tannenbaum, 1957). Word list and scores are this project's own, to be reviewed.",
+  "source_url": null,
+  "lists": [
+    {
+      "id": "quality",
+      "name": "Qualities",
+      "description": "Middle part of a triplet: what the area was like. Each word carries rough E (good-bad), P (strong-weak) and A (active-passive) scores from -1 to 1, so modes can group by dimension.",
+      "allow_user_terms": true,
+      "terms": [
+        { "code": "good", "label": "Good", "attrs": { "e": 1, "p": 0, "a": 0 } },
+        { "code": "bad", "label": "Bad", "attrs": { "e": -1, "p": 0, "a": 0 } },
+        { "code": "beautiful", "label": "Beautiful", "attrs": { "e": 1, "p": 0, "a": 0 } },
+        { "code": "ugly", "label": "Ugly", "attrs": { "e": -1, "p": 0, "a": 0 } },
+        { "code": "kind", "label": "Kind", "attrs": { "e": 1, "p": 0, "a": 0 } },
+        { "code": "cruel", "label": "Cruel", "attrs": { "e": -1, "p": 1, "a": 0 } },
+        { "code": "fair", "label": "Fair", "attrs": { "e": 1, "p": 0, "a": 0 } },
+        { "code": "unfair", "label": "Unfair", "attrs": { "e": -1, "p": 0, "a": 0 } },
+        { "code": "rewarding", "label": "Rewarding", "attrs": { "e": 1, "p": 0, "a": 0 } },
+        { "code": "empty", "label": "Empty", "attrs": { "e": -1, "p": -1, "a": -1 } },
+        { "code": "meaningful", "label": "Meaningful", "attrs": { "e": 1, "p": 1, "a": 0 } },
+        { "code": "pointless", "label": "Pointless", "attrs": { "e": -1, "p": -1, "a": 0 } },
+
+        { "code": "hard", "label": "Hard", "attrs": { "e": -1, "p": 1, "a": 0 } },
+        { "code": "easy", "label": "Easy", "attrs": { "e": 1, "p": -1, "a": 0 } },
+        { "code": "heavy", "label": "Heavy", "attrs": { "e": -1, "p": 1, "a": -1 } },
+        { "code": "light", "label": "Light", "attrs": { "e": 1, "p": -1, "a": 1 } },
+        { "code": "strong", "label": "Strong", "attrs": { "e": 1, "p": 1, "a": 0 } },
+        { "code": "weak", "label": "Weak", "attrs": { "e": -1, "p": -1, "a": 0 } },
+        { "code": "stable", "label": "Stable", "attrs": { "e": 1, "p": 1, "a": -1 } },
+        { "code": "fragile", "label": "Fragile", "attrs": { "e": -1, "p": -1, "a": 0 } },
+        { "code": "big", "label": "Big", "attrs": { "e": 0, "p": 1, "a": 0 } },
+        { "code": "small", "label": "Small", "attrs": { "e": 0, "p": -1, "a": 0 } },
+        { "code": "demanding", "label": "Demanding", "attrs": { "e": -1, "p": 1, "a": 1 } },
+        { "code": "safe", "label": "Safe", "attrs": { "e": 1, "p": 1, "a": -1 } },
+        { "code": "threatening", "label": "Threatening", "attrs": { "e": -1, "p": 1, "a": 1 } },
+        { "code": "stuck", "label": "Stuck", "attrs": { "e": -1, "p": -1, "a": -1 } },
+
+        { "code": "fast", "label": "Fast", "attrs": { "e": 0, "p": 0, "a": 1 } },
+        { "code": "slow", "label": "Slow", "attrs": { "e": 0, "p": 0, "a": -1 } },
+        { "code": "busy", "label": "Busy", "attrs": { "e": -1, "p": 0, "a": 1 } },
+        { "code": "calm", "label": "Calm", "attrs": { "e": 1, "p": 0, "a": -1 } },
+        { "code": "chaotic", "label": "Chaotic", "attrs": { "e": -1, "p": 1, "a": 1 } },
+        { "code": "quiet", "label": "Quiet", "attrs": { "e": 0, "p": -1, "a": -1 } },
+        { "code": "intense", "label": "Intense", "attrs": { "e": 0, "p": 1, "a": 1 } },
+        { "code": "dull", "label": "Dull", "attrs": { "e": -1, "p": -1, "a": -1 } },
+        { "code": "changing", "label": "Changing", "attrs": { "e": 0, "p": 0, "a": 1 } },
+        { "code": "new", "label": "New", "attrs": { "e": 1, "p": 0, "a": 1 } },
+        { "code": "old", "label": "Old", "attrs": { "e": 0, "p": 0, "a": -1 } },
+        { "code": "uncertain", "label": "Uncertain", "attrs": { "e": -1, "p": -1, "a": 0 } },
+        { "code": "distant", "label": "Distant", "attrs": { "e": -1, "p": -1, "a": -1 } },
+        { "code": "close", "label": "Close", "attrs": { "e": 1, "p": 0, "a": 0 } },
+        { "code": "growing", "label": "Growing", "attrs": { "e": 1, "p": 1, "a": 1 } },
+        { "code": "ending", "label": "Ending", "attrs": { "e": 0, "p": -1, "a": 0 } }
+      ]
+    }
+  ]
+}

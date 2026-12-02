@@ -1,0 +1,48 @@
+{
+  "source": "WHOQOL-BREF domains (WHOQOL Group, 1998), split into everyday areas for this project",
+  "source_url": "https://pubmed.ncbi.nlm.nih.gov/9626712/",
+  "lists": [
+    {
+      "id": "life_area",
+      "name": "Life areas",
+      "description": "First part of a triplet. The four parent domains come from WHOQOL-BREF; the areas under them are this project's own split and can grow.",
+      "allow_user_terms": true,
+      "terms": [
+        { "code": "physical", "label": "Physical health", "description": "WHOQOL domain" },
+        { "code": "body", "label": "Body and fitness", "parent": "physical" },
+        { "code": "sleep", "label": "Sleep and rest", "parent": "physical" },
+        { "code": "health", "label": "Health and illness", "parent": "physical" },
+        { "code": "food", "label": "Food and eating", "parent": "physical" },
+        { "code": "energy", "label": "Energy and fatigue", "parent": "physical" },
+
+        { "code": "psychological", "label": "Psychological", "description": "WHOQOL domain" },
+        { "code": "mind", "label": "Mood and mind", "parent": "psychological" },
+        { "code": "self_image", "label": "Self-image", "parent": "psychological" },
+        { "code": "learning", "label": "Learning and growth", "parent": "psychological" },
+        { "code": "creativity", "label": "Creativity and music", "parent": "psychological" },
+        { "code": "meaning", "label": "Spirituality and meaning", "parent": "psychological" },
+        { "code": "past", "label": "Past and memories", "parent": "psychological" },
+
+        { "code": "social", "label": "Social relationships", "description": "WHOQOL domain" },
+        { "code": "partner", "label": "Partner", "parent": "social" },
+        { "code": "family", "label": "Family", "parent": "social" },
+        { "code": "parenting", "label": "Parenting", "parent": "social" },
+        { "code": "friends", "label": "Friends", "parent": "social" },
+        { "code": "colleagues", "label": "Colleagues and clients", "parent": "social" },
+        { "code": "community", "label": "Community and society", "parent": "social" },
+        { "code": "intimacy", "label": "Intimacy", "parent": "social" },
+
+        { "code": "environment", "label": "Environment", "description": "WHOQOL domain" },
+        { "code": "work", "label": "Work and career", "parent": "environment" },
+        { "code": "money", "label": "Money", "parent": "environment" },
+        { "code": "home", "label": "Home", "parent": "environment" },
+        { "code": "safety", "label": "Safety and security", "parent": "environment" },
+        { "code": "travel", "label": "Travel and moving", "parent": "environment" },
+        { "code": "nature", "label": "Nature and surroundings", "parent": "environment" },
+        { "code": "leisure", "label": "Leisure and play", "parent": "environment" },
+        { "code": "technology", "label": "Technology and AI", "parent": "environment" },
+        { "code": "admin", "label": "Admin and obligations", "parent": "environment" }
+      ]
+    }
+  ]
+}

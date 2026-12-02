@@ -1,0 +1,1315 @@
+{
+  "source": "Dream Atlas project (your own categories and the Dream Hackers dream types)",
+  "source_url": null,
+  "lists": [
+    {
+      "id": "dream_type",
+      "name": "Dream type (Dream Hackers)",
+      "description": "Sergey Izrigi's four dream types. Lucid dreams are tracked separately as lucidity.",
+      "source_url": "https://dreamhackers.narod.ru/a10302.htm",
+      "terms": [
+        {
+          "code": "loop",
+          "label": "Loop",
+          "description": "Simple, repetitive, little background, often when ill or exhausted"
+        },
+        {
+          "code": "chat",
+          "label": "Chat",
+          "description": "Mostly talk, monologue or dialogue"
+        },
+        {
+          "code": "vivid",
+          "label": "Vivid",
+          "description": "Rich background, plot and characters; most map material"
+        },
+        {
+          "code": "transparent",
+          "label": "Transparent",
+          "description": "You know you are asleep"
+        }
+      ]
+    },
+    {
+      "id": "lucidity",
+      "name": "Lucidity",
+      "terms": [
+        {
+          "code": "none",
+          "label": "None"
+        },
+        {
+          "code": "flicker",
+          "label": "Flicker",
+          "description": "A moment of knowing, then lost"
+        },
+        {
+          "code": "sustained",
+          "label": "Sustained",
+          "description": "Aware for a stretch, little control"
+        },
+        {
+          "code": "control",
+          "label": "Full control",
+          "description": "Aware and steering the dream"
+        }
+      ]
+    },
+    {
+      "id": "theme",
+      "name": "Themes",
+      "description": "Your own top-level themes; these drive the Themes map mode.",
+      "allow_user_terms": true,
+      "terms": [
+        {
+          "code": "nightmare",
+          "label": "Nightmare"
+        },
+        {
+          "code": "adventure",
+          "label": "Adventure"
+        },
+        {
+          "code": "lucid",
+          "label": "Lucid"
+        },
+        {
+          "code": "flying",
+          "label": "Flying"
+        },
+        {
+          "code": "discussion",
+          "label": "Meaningful discussion"
+        },
+        {
+          "code": "symbolic",
+          "label": "Symbolic"
+        },
+        {
+          "code": "learning",
+          "label": "Learning"
+        },
+        {
+          "code": "exploration",
+          "label": "Exploration"
+        },
+        {
+          "code": "reunion",
+          "label": "Reunion"
+        },
+        {
+          "code": "loss",
+          "label": "Loss"
+        },
+        {
+          "code": "conflict",
+          "label": "Conflict"
+        },
+        {
+          "code": "absurd",
+          "label": "Absurd"
+        }
+      ]
+    },
+    {
+      "id": "life_event_kind",
+      "name": "Life event kind",
+      "terms": [
+        {
+          "code": "period",
+          "label": "Period",
+          "description": "Something lasting days or weeks: a deadline crunch, a holiday"
+        },
+        {
+          "code": "event",
+          "label": "Single event",
+          "description": "Something on one day"
+        },
+        {
+          "code": "change",
+          "label": "Change",
+          "description": "A lasting shift: new job, move, new routine"
+        }
+      ]
+    },
+    {
+      "id": "place_kind",
+      "name": "Place kind",
+      "description": "Map markers. 'core' ones show in the stamp library by default, the rest under More. hvdc_object links a marker to its Hall and Van de Castle object class (this project's mapping). door_capable markers can connect depths; annotation markers are pins, not places.",
+      "allow_user_terms": true,
+      "terms": [
+        {
+          "code": "birth_house",
+          "label": "Birth house",
+          "attrs": {
+            "group": "home",
+            "core": true,
+            "hvdc_object": "AR"
+          },
+          "description": "The house you were born in; origin of the map and the quadrants"
+        },
+        {
+          "code": "house",
+          "label": "House",
+          "attrs": {
+            "group": "home",
+            "core": true,
+            "hvdc_object": "AR"
+          }
+        },
+        {
+          "code": "block",
+          "label": "Apartment block",
+          "attrs": {
+            "group": "home",
+            "core": true,
+            "hvdc_object": "AR"
+          }
+        },
+        {
+          "code": "home",
+          "label": "Current home",
+          "attrs": {
+            "group": "home",
+            "core": false,
+            "hvdc_object": "AR"
+          }
+        },
+        {
+          "code": "childhood_home",
+          "label": "Childhood home",
+          "attrs": {
+            "group": "home",
+            "core": false,
+            "hvdc_object": "AR"
+          }
+        },
+        {
+          "code": "grandparents_house",
+          "label": "Grandparents' house",
+          "attrs": {
+            "group": "home",
+            "core": false,
+            "hvdc_object": "AR"
+          }
+        },
+        {
+          "code": "friends_house",
+          "label": "Friend's house",
+          "attrs": {
+            "group": "home",
+            "core": false,
+            "hvdc_object": "AR"
+          }
+        },
+        {
+          "code": "hotel",
+          "label": "Hotel",
+          "attrs": {
+            "group": "home",
+            "core": false,
+            "hvdc_object": "AR"
+          }
+        },
+        {
+          "code": "cottage",
+          "label": "Weekend cottage",
+          "attrs": {
+            "group": "home",
+            "core": false,
+            "hvdc_object": "AR"
+          }
+        },
+        {
+          "code": "hut",
+          "label": "Hut",
+          "attrs": {
+            "group": "home",
+            "core": false,
+            "hvdc_object": "AR"
+          }
+        },
+        {
+          "code": "camp",
+          "label": "Camp",
+          "attrs": {
+            "group": "home",
+            "core": false,
+            "hvdc_object": "AR"
+          }
+        },
+        {
+          "code": "hidden_room",
+          "label": "Hidden room",
+          "attrs": {
+            "group": "home",
+            "core": false,
+            "hvdc_object": "AR"
+          },
+          "description": "A new room discovered at home (TDQ item 53)"
+        },
+        {
+          "code": "school",
+          "label": "School",
+          "attrs": {
+            "group": "work",
+            "core": true,
+            "hvdc_object": "AV"
+          }
+        },
+        {
+          "code": "office",
+          "label": "Office",
+          "attrs": {
+            "group": "work",
+            "core": true,
+            "hvdc_object": "AV"
+          }
+        },
+        {
+          "code": "warehouse",
+          "label": "Factory / depot",
+          "attrs": {
+            "group": "work",
+            "core": true,
+            "hvdc_object": "AV"
+          }
+        },
+        {
+          "code": "shop",
+          "label": "Shop / mall",
+          "attrs": {
+            "group": "work",
+            "core": true,
+            "hvdc_object": "AV"
+          }
+        },
+        {
+          "code": "market",
+          "label": "Market",
+          "attrs": {
+            "group": "work",
+            "core": true,
+            "hvdc_object": "AV"
+          }
+        },
+        {
+          "code": "university",
+          "label": "University",
+          "attrs": {
+            "group": "work",
+            "core": false,
+            "hvdc_object": "AV"
+          }
+        },
+        {
+          "code": "hospital",
+          "label": "Hospital",
+          "attrs": {
+            "group": "institution",
+            "core": true,
+            "hvdc_object": "AI"
+          }
+        },
+        {
+          "code": "prison",
+          "label": "Prison",
+          "attrs": {
+            "group": "institution",
+            "core": true,
+            "hvdc_object": "AI"
+          },
+          "description": "Also the Dream Hackers' 'prison': a place of loss, an attention trap"
+        },
+        {
+          "code": "police_station",
+          "label": "Police station",
+          "attrs": {
+            "group": "institution",
+            "core": false,
+            "hvdc_object": "AI"
+          }
+        },
+        {
+          "code": "court",
+          "label": "Court",
+          "attrs": {
+            "group": "institution",
+            "core": false,
+            "hvdc_object": "AI"
+          }
+        },
+        {
+          "code": "library",
+          "label": "Library",
+          "attrs": {
+            "group": "institution",
+            "core": false,
+            "hvdc_object": "AI"
+          }
+        },
+        {
+          "code": "museum",
+          "label": "Museum",
+          "attrs": {
+            "group": "institution",
+            "core": false,
+            "hvdc_object": "AI"
+          }
+        },
+        {
+          "code": "barracks",
+          "label": "Barracks",
+          "attrs": {
+            "group": "institution",
+            "core": false,
+            "hvdc_object": "AI"
+          }
+        },
+        {
+          "code": "church",
+          "label": "Church / monastery",
+          "attrs": {
+            "group": "institution",
+            "core": false,
+            "hvdc_object": "AI"
+          }
+        },
+        {
+          "code": "cemetery",
+          "label": "Cemetery",
+          "attrs": {
+            "group": "institution",
+            "core": false,
+            "hvdc_object": "RG"
+          }
+        },
+        {
+          "code": "stadium",
+          "label": "Stadium",
+          "attrs": {
+            "group": "leisure",
+            "core": true,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "cafe",
+          "label": "Bar / café",
+          "attrs": {
+            "group": "leisure",
+            "core": true,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "restaurant",
+          "label": "Restaurant",
+          "attrs": {
+            "group": "leisure",
+            "core": false,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "cinema",
+          "label": "Cinema",
+          "attrs": {
+            "group": "leisure",
+            "core": false,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "theatre",
+          "label": "Theatre",
+          "attrs": {
+            "group": "leisure",
+            "core": false,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "club",
+          "label": "Club / concert venue",
+          "attrs": {
+            "group": "leisure",
+            "core": false,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "kafana",
+          "label": "Kafana",
+          "attrs": {
+            "group": "leisure",
+            "core": false,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "pool",
+          "label": "Swimming pool",
+          "attrs": {
+            "group": "leisure",
+            "core": false,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "training_ground",
+          "label": "Training ground",
+          "attrs": {
+            "group": "leisure",
+            "core": false,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "amusement_park",
+          "label": "Amusement park",
+          "attrs": {
+            "group": "leisure",
+            "core": false,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "beach_resort",
+          "label": "Beach resort",
+          "attrs": {
+            "group": "leisure",
+            "core": false,
+            "hvdc_object": "AE"
+          }
+        },
+        {
+          "code": "station",
+          "label": "Train station",
+          "attrs": {
+            "group": "travel",
+            "core": true,
+            "hvdc_object": "TR",
+            "door_capable": true
+          }
+        },
+        {
+          "code": "bridge",
+          "label": "Bridge",
+          "attrs": {
+            "group": "travel",
+            "core": true,
+            "hvdc_object": "ST"
+          }
+        },
+        {
+          "code": "crossroads",
+          "label": "Crossroads",
+          "attrs": {
+            "group": "travel",
+            "core": true,
+            "hvdc_object": "ST"
+          }
+        },
+        {
+          "code": "metro",
+          "label": "Metro stop",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "TR",
+            "door_capable": true
+          }
+        },
+        {
+          "code": "airport",
+          "label": "Airport",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "TR"
+          }
+        },
+        {
+          "code": "harbour",
+          "label": "Harbour / ferry dock",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "TR"
+          }
+        },
+        {
+          "code": "pier",
+          "label": "Small dock / pier",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "TR"
+          }
+        },
+        {
+          "code": "port",
+          "label": "Big dock / port",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "TR"
+          }
+        },
+        {
+          "code": "bus_stop",
+          "label": "Bus stop",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "TR"
+          }
+        },
+        {
+          "code": "border_crossing",
+          "label": "Border crossing",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "ST"
+          }
+        },
+        {
+          "code": "toll",
+          "label": "Toll gate",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "ST"
+          }
+        },
+        {
+          "code": "tunnel",
+          "label": "Tunnel entrance",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "ST",
+            "door_capable": true
+          }
+        },
+        {
+          "code": "gas_station",
+          "label": "Gas station",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "TR"
+          }
+        },
+        {
+          "code": "parking_garage",
+          "label": "Parking garage",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "TR",
+            "door_capable": true
+          }
+        },
+        {
+          "code": "parking_lot",
+          "label": "Open parking lot",
+          "attrs": {
+            "group": "travel",
+            "core": false,
+            "hvdc_object": "TR"
+          }
+        },
+        {
+          "code": "forest",
+          "label": "Forest",
+          "attrs": {
+            "group": "nature",
+            "core": true,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "peak",
+          "label": "Peak",
+          "attrs": {
+            "group": "nature",
+            "core": true,
+            "hvdc_object": "NA",
+            "door_capable": true
+          }
+        },
+        {
+          "code": "lake",
+          "label": "Lake",
+          "attrs": {
+            "group": "nature",
+            "core": true,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "cave",
+          "label": "Cave",
+          "attrs": {
+            "group": "nature",
+            "core": true,
+            "hvdc_object": "NA",
+            "door_capable": true
+          }
+        },
+        {
+          "code": "hills",
+          "label": "Hills",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "cliff",
+          "label": "Cliff",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA",
+            "door_capable": true
+          }
+        },
+        {
+          "code": "canyon",
+          "label": "Canyon",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "waterfall",
+          "label": "Waterfall",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "spring",
+          "label": "Spring",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "island",
+          "label": "Island",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "swamp",
+          "label": "Swamp",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "desert",
+          "label": "Desert",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "meadow",
+          "label": "Meadow",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "orchard",
+          "label": "Orchard",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "great_tree",
+          "label": "Great tree",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA",
+            "door_capable": true
+          }
+        },
+        {
+          "code": "volcano",
+          "label": "Volcano",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "glacier",
+          "label": "Glacier",
+          "attrs": {
+            "group": "nature",
+            "core": false,
+            "hvdc_object": "NA"
+          }
+        },
+        {
+          "code": "labyrinth",
+          "label": "Labyrinth",
+          "attrs": {
+            "group": "dream",
+            "core": true
+          },
+          "description": "Attention trap in the Dream Hackers' map"
+        },
+        {
+          "code": "portal",
+          "label": "Portal",
+          "attrs": {
+            "group": "dream",
+            "core": true,
+            "door_capable": true
+          }
+        },
+        {
+          "code": "castle",
+          "label": "Castle / tower",
+          "attrs": {
+            "group": "dream",
+            "core": true,
+            "hvdc_object": "AM",
+            "door_capable": true
+          }
+        },
+        {
+          "code": "tower",
+          "label": "Tower",
+          "attrs": {
+            "group": "dream",
+            "core": false,
+            "hvdc_object": "AM",
+            "door_capable": true
+          }
+        },
+        {
+          "code": "giant_structure",
+          "label": "Giant structure",
+          "attrs": {
+            "group": "dream",
+            "core": false,
+            "door_capable": true
+          },
+          "description": "Station, airport or staircase to the sky; drifts over time (Dream Hackers)"
+        },
+        {
+          "code": "reserve",
+          "label": "Reserve",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          },
+          "description": "A place of discovery where lost energy returns (Dream Hackers)"
+        },
+        {
+          "code": "paradise",
+          "label": "Paradise",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          }
+        },
+        {
+          "code": "transmutation_zone",
+          "label": "Transmutation zone",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          },
+          "description": "Everything keeps changing; an entrance to lower worlds (Dream Hackers)"
+        },
+        {
+          "code": "drain",
+          "label": "The drain",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          },
+          "description": "Where the rivers disappear (the Dream Hackers' north-west corner)"
+        },
+        {
+          "code": "dead_end",
+          "label": "Dead end",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          }
+        },
+        {
+          "code": "shifting_place",
+          "label": "Shifting place",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          },
+          "description": "Different on every visit"
+        },
+        {
+          "code": "character_home",
+          "label": "Character's home",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          },
+          "description": "Where a particular person is always found"
+        },
+        {
+          "code": "stairs",
+          "label": "Stairs / elevator",
+          "attrs": {
+            "group": "dream",
+            "core": false,
+            "door_capable": true
+          }
+        },
+        {
+          "code": "sealed_door",
+          "label": "Sealed door",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          }
+        },
+        {
+          "code": "room",
+          "label": "Underground room",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          }
+        },
+        {
+          "code": "flooded_area",
+          "label": "Flooded area",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          }
+        },
+        {
+          "code": "void",
+          "label": "Void / world's edge",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          }
+        },
+        {
+          "code": "ruins",
+          "label": "Ruins",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          }
+        },
+        {
+          "code": "vantage",
+          "label": "Vantage point",
+          "attrs": {
+            "group": "dream",
+            "core": false,
+            "door_capable": true
+          }
+        },
+        {
+          "code": "landmark",
+          "label": "Other landmark",
+          "attrs": {
+            "group": "dream",
+            "core": false
+          }
+        },
+        {
+          "code": "pin_lucidity",
+          "label": "Lucidity spot",
+          "attrs": {
+            "group": "annotation",
+            "core": false,
+            "annotation": true
+          },
+          "description": "You have become lucid here"
+        },
+        {
+          "code": "pin_danger",
+          "label": "Danger",
+          "attrs": {
+            "group": "annotation",
+            "core": false,
+            "annotation": true
+          },
+          "description": "Chased, attacked or falling here"
+        },
+        {
+          "code": "pin_landmark",
+          "label": "Landmark",
+          "attrs": {
+            "group": "annotation",
+            "core": false,
+            "annotation": true
+          },
+          "description": "Something to orient by"
+        },
+        {
+          "code": "pin_memory",
+          "label": "Memory anchor",
+          "attrs": {
+            "group": "annotation",
+            "core": false,
+            "annotation": true
+          },
+          "description": "Tied to a real waking-life place"
+        },
+        {
+          "code": "pin_unexplored",
+          "label": "Unexplored",
+          "attrs": {
+            "group": "annotation",
+            "core": false,
+            "annotation": true
+          },
+          "description": "Seen but not explored yet"
+        },
+        {
+          "code": "pin_meeting",
+          "label": "Meeting point",
+          "attrs": {
+            "group": "annotation",
+            "core": false,
+            "annotation": true
+          }
+        },
+        {
+          "code": "pin_question",
+          "label": "Question mark",
+          "attrs": {
+            "group": "annotation",
+            "core": false,
+            "annotation": true
+          },
+          "description": "Something unclear or unexplained here, to come back to"
+        }
+      ]
+    },
+    {
+      "id": "habit",
+      "name": "Evening habits",
+      "description": "What you did in the evening before a night, recorded with the morning check-in. Each one is compared with the nights without it (Habits).",
+      "allow_user_terms": false,
+      "terms": [
+        {
+          "code": "dinner",
+          "label": "Dinner",
+          "description": "When and what you ate in the evening",
+          "attrs": {
+            "items": "meal",
+            "time": true
+          }
+        },
+        {
+          "code": "tea",
+          "label": "Tea",
+          "description": "A cup of tea in the evening, with the time and the kind",
+          "attrs": {
+            "items": "tea",
+            "time": true,
+            "many": true
+          }
+        },
+        {
+          "code": "pillow_herb",
+          "label": "Herb under the pillow",
+          "description": "A herb or a small bag of herbs under the pillow",
+          "attrs": {
+            "items": "pillow_herb"
+          }
+        },
+        {
+          "code": "pillow_stone",
+          "label": "Stone under the pillow",
+          "description": "A stone or crystal under the pillow",
+          "attrs": {
+            "items": "stone"
+          }
+        },
+        {
+          "code": "meditation",
+          "label": "Meditation",
+          "description": "Meditation that day, with the time and how long",
+          "attrs": {
+            "time": true,
+            "minutes": true
+          }
+        },
+        {
+          "code": "alcohol",
+          "label": "Alcohol",
+          "description": "Any alcohol in the evening; it is known to hold back REM sleep",
+          "attrs": {}
+        },
+        {
+          "code": "caffeine",
+          "label": "Caffeine after 2 pm",
+          "description": "Coffee, black or green tea, cola or energy drinks after 2 pm",
+          "attrs": {}
+        },
+        {
+          "code": "screens",
+          "label": "Screens in the last hour",
+          "description": "Phone, computer or TV in the last hour before sleep",
+          "attrs": {}
+        }
+      ]
+    },
+    {
+      "id": "meal",
+      "name": "Dinner kind",
+      "description": "What kind of dinner it was. Add your own words.",
+      "allow_user_terms": true,
+      "terms": [
+        {
+          "code": "light",
+          "label": "Light"
+        },
+        {
+          "code": "heavy",
+          "label": "Heavy"
+        },
+        {
+          "code": "spicy",
+          "label": "Spicy"
+        },
+        {
+          "code": "sweet",
+          "label": "Sweet"
+        },
+        {
+          "code": "meat",
+          "label": "Meat"
+        },
+        {
+          "code": "fish",
+          "label": "Fish"
+        },
+        {
+          "code": "vegetarian",
+          "label": "Vegetarian"
+        },
+        {
+          "code": "dairy",
+          "label": "Dairy, cheese"
+        },
+        {
+          "code": "fried",
+          "label": "Fried"
+        }
+      ]
+    },
+    {
+      "id": "tea",
+      "name": "Tea",
+      "description": "Kinds of tea. Black and green tea have caffeine. Add your own.",
+      "allow_user_terms": true,
+      "terms": [
+        {
+          "code": "chamomile",
+          "label": "Chamomile",
+          "description": "kamilica"
+        },
+        {
+          "code": "mugwort",
+          "label": "Mugwort",
+          "description": "pelin, crni pelin; a traditional dream herb"
+        },
+        {
+          "code": "valerian",
+          "label": "Valerian",
+          "description": "valerijana"
+        },
+        {
+          "code": "lavender",
+          "label": "Lavender",
+          "description": "lavanda"
+        },
+        {
+          "code": "lemon_balm",
+          "label": "Lemon balm",
+          "description": "matičnjak"
+        },
+        {
+          "code": "linden",
+          "label": "Linden",
+          "description": "lipa"
+        },
+        {
+          "code": "mint",
+          "label": "Mint",
+          "description": "nana"
+        },
+        {
+          "code": "passionflower",
+          "label": "Passionflower",
+          "description": "pasiflora"
+        },
+        {
+          "code": "green",
+          "label": "Green tea",
+          "description": "has caffeine"
+        },
+        {
+          "code": "black",
+          "label": "Black tea",
+          "description": "has caffeine"
+        },
+        {
+          "code": "rooibos",
+          "label": "Rooibos"
+        },
+        {
+          "code": "fruit",
+          "label": "Fruit tea"
+        }
+      ]
+    },
+    {
+      "id": "pillow_herb",
+      "name": "Herb under the pillow",
+      "description": "Herbs kept under the pillow. Add your own.",
+      "allow_user_terms": true,
+      "terms": [
+        {
+          "code": "mugwort",
+          "label": "Mugwort",
+          "description": "pelin"
+        },
+        {
+          "code": "lavender",
+          "label": "Lavender",
+          "description": "lavanda"
+        },
+        {
+          "code": "rosemary",
+          "label": "Rosemary",
+          "description": "ruzmarin"
+        },
+        {
+          "code": "bay_leaf",
+          "label": "Bay leaf",
+          "description": "lovor"
+        },
+        {
+          "code": "hops",
+          "label": "Hops",
+          "description": "hmelj"
+        },
+        {
+          "code": "chamomile",
+          "label": "Chamomile",
+          "description": "kamilica"
+        },
+        {
+          "code": "sage",
+          "label": "Sage",
+          "description": "žalfija"
+        },
+        {
+          "code": "lemon_balm",
+          "label": "Lemon balm",
+          "description": "matičnjak"
+        }
+      ]
+    },
+    {
+      "id": "stone",
+      "name": "Stone under the pillow",
+      "description": "Stones and crystals kept under the pillow. Add your own.",
+      "allow_user_terms": true,
+      "terms": [
+        {
+          "code": "amethyst",
+          "label": "Amethyst",
+          "description": "ametist"
+        },
+        {
+          "code": "moonstone",
+          "label": "Moonstone",
+          "description": "mesečev kamen"
+        },
+        {
+          "code": "labradorite",
+          "label": "Labradorite",
+          "description": "labradorit"
+        },
+        {
+          "code": "clear_quartz",
+          "label": "Clear quartz",
+          "description": "gorski kristal"
+        },
+        {
+          "code": "rose_quartz",
+          "label": "Rose quartz",
+          "description": "ruža kvarc"
+        },
+        {
+          "code": "selenite",
+          "label": "Selenite",
+          "description": "selenit"
+        },
+        {
+          "code": "black_tourmaline",
+          "label": "Black tourmaline",
+          "description": "crni turmalin"
+        },
+        {
+          "code": "obsidian",
+          "label": "Obsidian",
+          "description": "opsidijan"
+        },
+        {
+          "code": "celestite",
+          "label": "Celestite",
+          "description": "celestin"
+        },
+        {
+          "code": "fluorite",
+          "label": "Fluorite",
+          "description": "fluorit"
+        }
+      ]
+    }
+  ]
+}

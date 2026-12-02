@@ -1,0 +1,19 @@
+{
+  "name": "dream-atlas",
+  "productName": "Dream Atlas",
+  "version": "0.27.2",
+  "description": "Dream Atlas: a map of your dream world and a dream journal",
+  "author": "Aleksandar Narancic",
+  "private": true,
+  "type": "module",
+  "main": "main/main.js",
+  "scripts": {
+    "sync-core": "node scripts/sync-core.mjs",
+    "start": "npm run sync-core && electron .",
+    "test": "npm run sync-core && node --no-warnings test/mapstore.test.mjs && node --no-warnings test/journal.test.mjs && node --no-warnings test/modes.test.mjs && node --no-warnings test/undo.test.mjs && node --no-warnings test/habits.test.mjs && node --no-warnings test/backup.test.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "45.5.0"
+  }
+}

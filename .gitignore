@@ -1,0 +1,12 @@
+# Never commit dream data
+data/
+*.db
+*.db-wal
+*.db-shm
+backups/
+sketches/
+node_modules/
+dist/
+app/core/
+app/db/
+mcp/db/

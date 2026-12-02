@@ -1,0 +1,148 @@
+{
+  "source": "Hall & Van de Castle (1966), The Content Analysis of Dreams",
+  "source_url": "https://dreams.ucsc.edu/Coding/",
+  "lists": [
+    {
+      "id": "hvdc_setting_location",
+      "name": "Setting: location",
+      "description": "Where the dream takes place. Tunnels and caves count as outdoor.",
+      "source_url": "https://dreams.ucsc.edu/Coding/settings.html",
+      "terms": [
+        { "code": "I", "label": "Indoor", "description": "Inside a building, or on part of its exterior such as a porch, roof or ledge" },
+        { "code": "O", "label": "Outdoor", "description": "Outside, including nature, streets, vehicles, tunnels and caves" },
+        { "code": "A", "label": "Ambiguous", "description": "A setting is present but indoor or outdoor is unclear" },
+        { "code": "NS", "label": "No setting", "description": "No surroundings described at all" }
+      ]
+    },
+    {
+      "id": "hvdc_setting_familiarity",
+      "name": "Setting: familiarity",
+      "description": "How known the place is to the dreamer.",
+      "source_url": "https://dreams.ucsc.edu/Coding/settings.html",
+      "terms": [
+        { "code": "F", "label": "Familiar", "description": "Personally known place, or a famous landmark" },
+        { "code": "D", "label": "Distorted", "description": "Familiar place with a physical difference from waking life; takes precedence" },
+        { "code": "G", "label": "Geographical", "description": "A named place (country, city) not personally known" },
+        { "code": "U", "label": "Unfamiliar", "description": "Never seen, or described as strange" },
+        { "code": "Q", "label": "Questionable", "description": "Familiarity cannot be determined" }
+      ]
+    },
+    {
+      "id": "hvdc_character_identity",
+      "name": "Character: identity",
+      "description": "Who a character is. When several fit, use the most familiar.",
+      "source_url": "https://dreams.ucsc.edu/Coding/characters.html",
+      "terms": [
+        { "code": "FAM", "label": "Immediate family", "description": "Group for the family identities below" },
+        { "code": "F", "label": "Father", "parent": "FAM" },
+        { "code": "M", "label": "Mother", "parent": "FAM" },
+        { "code": "X", "label": "Parents", "parent": "FAM" },
+        { "code": "B", "label": "Brother", "parent": "FAM" },
+        { "code": "T", "label": "Sister", "parent": "FAM" },
+        { "code": "A", "label": "Son", "parent": "FAM" },
+        { "code": "D", "label": "Daughter", "parent": "FAM" },
+        { "code": "C", "label": "Child (own)", "parent": "FAM" },
+        { "code": "I", "label": "Infant or baby (own)", "parent": "FAM" },
+        { "code": "Y", "label": "Family member, gender unclear", "parent": "FAM" },
+        { "code": "H", "label": "Husband", "parent": "FAM" },
+        { "code": "W", "label": "Wife", "parent": "FAM" },
+        { "code": "R", "label": "Other relative", "description": "Blood, marriage or adoption" },
+        { "code": "K", "label": "Known personally" },
+        { "code": "P", "label": "Prominent person", "description": "Famous, fictional, imaginary or supernatural figure" },
+        { "code": "O", "label": "Occupational", "description": "Identified by job: doctor, conductor, guard" },
+        { "code": "E", "label": "Ethnic, national or regional", "description": "Identified by origin" },
+        { "code": "S", "label": "Stranger" },
+        { "code": "U", "label": "Uncertain identity" },
+        { "code": "ANI", "label": "Animal", "description": "Coded by number only" },
+        { "code": "CZZ", "label": "Creature", "description": "Cannot be identified as human or animal" }
+      ]
+    },
+    {
+      "id": "hvdc_interaction",
+      "name": "Social interaction",
+      "description": "Aggression is coded by aggressor and victim, friendliness by befriender and befriended.",
+      "source_url": "https://dreams.ucsc.edu/Coding/",
+      "terms": [
+        { "code": "AGG", "label": "Aggression" },
+        { "code": "FRD", "label": "Friendliness" },
+        { "code": "SEX", "label": "Sexuality" }
+      ]
+    },
+    {
+      "id": "hvdc_activity",
+      "name": "Activity",
+      "description": "What characters do, alone or together.",
+      "source_url": "https://dreams.ucsc.edu/Coding/activities.html",
+      "terms": [
+        { "code": "P", "label": "Physical", "description": "Voluntary body movement while staying in place" },
+        { "code": "M", "label": "Movement", "description": "Moving the whole body: walking, running, swimming" },
+        { "code": "L", "label": "Location change", "description": "Going from one place to another" },
+        { "code": "V", "label": "Verbal", "description": "Talking, shouting, singing" },
+        { "code": "E", "label": "Expressive", "description": "Crying, laughing, gestures" },
+        { "code": "S", "label": "Visual", "description": "Seeing, watching, looking" },
+        { "code": "A", "label": "Auditory", "description": "Hearing, listening" },
+        { "code": "T", "label": "Thinking", "description": "Thinking, deciding, remembering" }
+      ]
+    },
+    {
+      "id": "hvdc_striving",
+      "name": "Success, failure and fortune",
+      "source_url": "https://dreams.ucsc.edu/Coding/striving.html",
+      "terms": [
+        { "code": "SU", "label": "Success" },
+        { "code": "FL", "label": "Failure" },
+        { "code": "MF", "label": "Misfortune", "description": "Bad luck not caused by anyone, e.g. accident, loss, illness", "attrs": { "source_url": "https://dreams.ucsc.edu/Coding/fortune.html" } },
+        { "code": "GF", "label": "Good fortune", "description": "Luck not caused by anyone, e.g. finding money", "attrs": { "source_url": "https://dreams.ucsc.edu/Coding/fortune.html" } }
+      ]
+    },
+    {
+      "id": "hvdc_emotion",
+      "name": "Emotion in the dream",
+      "description": "The five HVdC emotion classes, for emotions experienced inside the dream.",
+      "source_url": "https://dreams.ucsc.edu/Coding/emotions.html",
+      "terms": [
+        { "code": "AN", "label": "Anger", "description": "annoyed, irritated, mad, furious, indignant" },
+        { "code": "AP", "label": "Apprehension", "description": "frightened, worried, nervous, uneasy, ashamed" },
+        { "code": "SD", "label": "Sadness", "description": "disappointed, distressed, lonely, hopeless" },
+        { "code": "CO", "label": "Confusion", "description": "surprised, puzzled, bewildered, uncertain" },
+        { "code": "HA", "label": "Happiness", "description": "contented, pleased, relieved, amused, elated" }
+      ]
+    },
+    {
+      "id": "hvdc_object",
+      "name": "Object",
+      "description": "Objects that appear in the dream.",
+      "source_url": "https://dreams.ucsc.edu/Coding/objects.html",
+      "terms": [
+        { "code": "A", "label": "Architecture" },
+        { "code": "AR", "label": "Residential building or room", "parent": "A" },
+        { "code": "AV", "label": "Vocational building or room", "parent": "A", "description": "Stores, offices, factories, classrooms" },
+        { "code": "AE", "label": "Entertainment building", "parent": "A", "description": "Restaurants, bars, theaters, stadiums" },
+        { "code": "AI", "label": "Institutional building", "parent": "A", "description": "Hospitals, jails, churches" },
+        { "code": "AD", "label": "Building details", "parent": "A", "description": "Doors, windows, walls, floors, roofs, stairs" },
+        { "code": "AB", "label": "Building materials", "parent": "A" },
+        { "code": "AM", "label": "Other architecture", "parent": "A", "description": "Towers, dams, fountains" },
+        { "code": "HH", "label": "Household items" },
+        { "code": "FO", "label": "Food and drink" },
+        { "code": "I", "label": "Implements" },
+        { "code": "IT", "label": "Tools and machinery", "parent": "I" },
+        { "code": "IW", "label": "Weapons", "parent": "I" },
+        { "code": "IR", "label": "Recreation items", "parent": "I", "description": "Sports gear, games, toys, instruments" },
+        { "code": "TR", "label": "Travel", "description": "Vehicles, stations, luggage, tickets" },
+        { "code": "ST", "label": "Streets", "description": "Roads, paths, bridges, train tracks" },
+        { "code": "RG", "label": "Regions", "description": "Cities, parks, yards, pools" },
+        { "code": "NA", "label": "Nature", "description": "Plants, terrain, water, weather, sky" },
+        { "code": "B", "label": "Body parts" },
+        { "code": "BH", "label": "Head", "parent": "B" },
+        { "code": "BE", "label": "Extremities", "parent": "B" },
+        { "code": "BT", "label": "Torso", "parent": "B" },
+        { "code": "BA", "label": "Anatomy", "parent": "B", "description": "Internal organs, bones, blood" },
+        { "code": "BS", "label": "Sexual and excretory", "parent": "B" },
+        { "code": "CL", "label": "Clothing" },
+        { "code": "CM", "label": "Communication", "description": "Phones, TVs, books, letters" },
+        { "code": "MO", "label": "Money" },
+        { "code": "MS", "label": "Miscellaneous" }
+      ]
+    }
+  ]
+}

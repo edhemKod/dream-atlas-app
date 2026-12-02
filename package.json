@@ -1,0 +1,21 @@
+{
+  "name": "dream-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dream cartography and dream journal: a map of your dream world, a structured journal and a Claude extension for logging dreams",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "setup": "npm install && npm --prefix app install && npm --prefix mcp install",
+    "start": "npm --prefix app start",
+    "init-db": "node --no-warnings scripts/init-db.mjs",
+    "test": "node --no-warnings scripts/test-db.mjs && npm --prefix app test && npm --prefix mcp test",
+    "build:app": "node scripts/build-app.mjs",
+    "build:mcpb": "node scripts/build-mcpb.mjs"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
+    "@electron/packager": "^20.3.1"
+  }
+}

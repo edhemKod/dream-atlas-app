@@ -1,0 +1,20 @@
+{
+  "name": "dream-atlas-mcp",
+  "version": "0.6.1",
+  "description": "Dream Atlas Claude desktop extension (MCP server)",
+  "main": "server/index.js",
+  "scripts": {
+    "test": "node ../scripts/sync-mcp.mjs && node --no-warnings test/e2e.mjs"
+  },
+  "keywords": [],
+  "author": {
+    "name": "Aleksandar Narancic"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "node-sqlite3-wasm": "^0.8.61",
+    "zod": "^4.6.7"
+  }
+}

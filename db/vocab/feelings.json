@@ -1,0 +1,61 @@
+{
+  "source": "Willcox, G. (1982). The Feeling Wheel. Transactional Analysis Journal, 12(4), 274-276",
+  "source_url": "https://en.everybodywiki.com/Feeling_Wheel",
+  "lists": [
+    {
+      "id": "feeling",
+      "name": "Feelings",
+      "description": "Willcox Feeling Wheel: 6 core feelings and their 36 secondary feelings. The outer ring (tertiary words) is not loaded yet; it gets added once checked against the original paper. Your own words can be added under any core feeling.",
+      "allow_user_terms": true,
+      "terms": [
+        { "code": "peaceful", "label": "Peaceful", "attrs": { "ring": 1, "valence": 1 } },
+        { "code": "content", "label": "Content", "parent": "peaceful", "attrs": { "ring": 2 } },
+        { "code": "thoughtful", "label": "Thoughtful", "parent": "peaceful", "attrs": { "ring": 2 } },
+        { "code": "intimate", "label": "Intimate", "parent": "peaceful", "attrs": { "ring": 2 } },
+        { "code": "loving", "label": "Loving", "parent": "peaceful", "attrs": { "ring": 2 } },
+        { "code": "trusting", "label": "Trusting", "parent": "peaceful", "attrs": { "ring": 2 } },
+        { "code": "nurturing", "label": "Nurturing", "parent": "peaceful", "attrs": { "ring": 2 } },
+
+        { "code": "powerful", "label": "Powerful", "attrs": { "ring": 1, "valence": 1 } },
+        { "code": "faithful", "label": "Faithful", "parent": "powerful", "attrs": { "ring": 2 } },
+        { "code": "important", "label": "Important", "parent": "powerful", "attrs": { "ring": 2 } },
+        { "code": "hopeful", "label": "Hopeful", "parent": "powerful", "attrs": { "ring": 2 } },
+        { "code": "appreciated", "label": "Appreciated", "parent": "powerful", "attrs": { "ring": 2 } },
+        { "code": "respected", "label": "Respected", "parent": "powerful", "attrs": { "ring": 2 } },
+        { "code": "proud", "label": "Proud", "parent": "powerful", "attrs": { "ring": 2 } },
+
+        { "code": "joyful", "label": "Joyful", "attrs": { "ring": 1, "valence": 1 } },
+        { "code": "excited", "label": "Excited", "parent": "joyful", "attrs": { "ring": 2 } },
+        { "code": "sexy", "label": "Sexy", "parent": "joyful", "attrs": { "ring": 2 } },
+        { "code": "energetic", "label": "Energetic", "parent": "joyful", "attrs": { "ring": 2 } },
+        { "code": "playful", "label": "Playful", "parent": "joyful", "attrs": { "ring": 2 } },
+        { "code": "creative", "label": "Creative", "parent": "joyful", "attrs": { "ring": 2 } },
+        { "code": "aware", "label": "Aware", "parent": "joyful", "attrs": { "ring": 2 } },
+
+        { "code": "mad", "label": "Mad", "attrs": { "ring": 1, "valence": -1 } },
+        { "code": "hurt", "label": "Hurt", "parent": "mad", "attrs": { "ring": 2 } },
+        { "code": "hostile", "label": "Hostile", "parent": "mad", "attrs": { "ring": 2 } },
+        { "code": "angry", "label": "Angry", "parent": "mad", "attrs": { "ring": 2 } },
+        { "code": "rage", "label": "Rage", "parent": "mad", "attrs": { "ring": 2 } },
+        { "code": "hateful", "label": "Hateful", "parent": "mad", "attrs": { "ring": 2 } },
+        { "code": "critical", "label": "Critical", "parent": "mad", "attrs": { "ring": 2 } },
+
+        { "code": "sad", "label": "Sad", "attrs": { "ring": 1, "valence": -1 } },
+        { "code": "guilty", "label": "Guilty", "parent": "sad", "attrs": { "ring": 2 } },
+        { "code": "ashamed", "label": "Ashamed", "parent": "sad", "attrs": { "ring": 2 } },
+        { "code": "depressed", "label": "Depressed", "parent": "sad", "attrs": { "ring": 2 } },
+        { "code": "lonely", "label": "Lonely", "parent": "sad", "attrs": { "ring": 2 } },
+        { "code": "bored", "label": "Bored", "parent": "sad", "attrs": { "ring": 2 } },
+        { "code": "sleepy", "label": "Sleepy", "parent": "sad", "attrs": { "ring": 2 } },
+
+        { "code": "scared", "label": "Scared", "attrs": { "ring": 1, "valence": -1 } },
+        { "code": "rejected", "label": "Rejected", "parent": "scared", "attrs": { "ring": 2 } },
+        { "code": "confused", "label": "Confused", "parent": "scared", "attrs": { "ring": 2 } },
+        { "code": "helpless", "label": "Helpless", "parent": "scared", "attrs": { "ring": 2 } },
+        { "code": "submissive", "label": "Submissive", "parent": "scared", "attrs": { "ring": 2 } },
+        { "code": "insecure", "label": "Insecure", "parent": "scared", "attrs": { "ring": 2 } },
+        { "code": "anxious", "label": "Anxious", "parent": "scared", "attrs": { "ring": 2 } }
+      ]
+    }
+  ]
+}
