@@ -6,6 +6,21 @@ Dream Atlas is a desktop app (Electron) plus an optional Claude desktop extensio
 
 Everything stays on your computer in one SQLite file. There is no account, no server and no telemetry.
 
+![The 3D view: hills, forests, a town, the river and the sea, with dreams floating over the places they happened](docs/screenshots/3d-terrain.png)
+
+## Screenshots
+
+The screenshots show a made-up demo world (`node app/test/seed-showcase.mjs demo.db`, then File > Open database).
+
+| | |
+| --- | --- |
+| ![The surface map](docs/screenshots/map.png) | ![The Mood map mode](docs/screenshots/mood.png) |
+| **The map.** One 400 x 400 grid with the birth house at the centre, regions, paths, areas and markers. | **Map modes.** Mood colours every cell by the dreams that touched it, here over all time. |
+| ![All three layers stacked, with links between them](docs/screenshots/3d-layers.png) | ![The journal with one dream open](docs/screenshots/journal.png) |
+| **All layers.** High elevation, surface and underground stacked, with the links between them. | **Journal.** Every dream with filters, recall, and what was tagged by you or by Claude. |
+| ![Home: life periods and what changed between them](docs/screenshots/home.png) | ![Habits: what the evenings did to the nights](docs/screenshots/habits.png) |
+| **Home.** Your dreams by life period, and what changed between periods. | **Habits.** Evenings compared with what came of the nights. |
+
 ## What's in it
 
 - **Map maker.** Infinite canvas with zoom and pan, 90 marker types with doors between depths, painted regions (they may overlap), paths (streets, rivers, railways, bridges, tunnels, sky bridges...), areas (water, meadow, woodland, rock, fog), labels, undo and redo, multi-select, search.

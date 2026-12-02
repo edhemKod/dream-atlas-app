@@ -29,4 +29,4 @@ Node.js 22.13 or newer is needed (`node:sqlite`).
 
 ## Never commit personal data
 
-Database files (`*.db`, `*.db-wal`, `*.db-shm`) and `backups/` are ignored. Please don't attach real dream journals to issues; a demo database can be made with `node app/test/seed-demo.mjs demo.db`.
+Database files (`*.db`, `*.db-wal`, `*.db-shm`) and `backups/` are ignored. Please don't attach real dream journals to issues; a small demo database can be made with `node app/test/seed-demo.mjs demo.db`, and the bigger made-up world from the screenshots with `node app/test/seed-showcase.mjs demo.db` (run `npm run sync-core` in `app/` first).
