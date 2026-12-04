@@ -268,29 +268,71 @@ export class MapStore extends Store {
     });
   }
 
-  // Slide a whole region by whole cells. Markers inside it go along unless carryPlaces is false;
-  // the birth house stays where it is (it is the map's origin).
-  moveRegion(regionId, dx, dy, carryPlaces = true) {
+  // Paths, areas and labels on the region's depth with every point inside its cells.
+  objectsInRegion(regionId) {
+    const r = this.get('SELECT depth FROM region WHERE id = ?', regionId);
+    if (!r) return [];
+    const set = new Set(this.all('SELECT x, y FROM region_cell WHERE region_id = ?', regionId).map(c => c.x * 1000 + c.y));
+    const inside = ([x, y]) => set.has(Math.floor(x) * 1000 + Math.floor(y));
+    return this.all('SELECT id, geometry FROM map_object WHERE depth = ?', r.depth).filter(o => {
+      const g = JSON.parse(o.geometry ?? 'null');
+      const pts = g?.points ?? (g?.point ? [g.point] : []);
+      return pts.length && pts.every(inside);
+    }).map(o => o.id);
+  }
+
+  // Slide a whole region by whole cells. What it carries along:
+  //   places  - the markers inside it (never the birth house, the map's origin)
+  //   objects - the paths, areas and labels lying wholly inside it
+  //   terrain - its hills and hollows (raised or sunk cells); where it is flat, the ground it lands on stays as it was
+  // carry may be a boolean (markers only, the old way) or { places, objects, terrain }; all three default to on.
+  moveRegion(regionId, dx, dy, carry = true) {
+    const c = typeof carry === 'object' && carry !== null
+      ? { places: carry.places !== false, objects: carry.objects !== false, terrain: carry.terrain !== false }
+      : { places: carry !== false, objects: true, terrain: true };
     const r = this.get('SELECT depth FROM region WHERE id = ?', regionId);
     check(r, 'Region not found');
     dx = Math.round(dx); dy = Math.round(dy);
     const cells = this.all('SELECT x, y FROM region_cell WHERE region_id = ?', regionId);
-    if (!cells.length || (!dx && !dy)) return { dx: 0, dy: 0, places: 0 };
+    if (!cells.length || (!dx && !dy)) return { dx: 0, dy: 0, places: 0, objects: 0, terrain: 0 };
     const xs = cells.map(c => c.x), ys = cells.map(c => c.y);
     dx = Math.max(-Math.min(...xs), Math.min(399 - Math.max(...xs), dx));
     dy = Math.max(-Math.min(...ys), Math.min(399 - Math.max(...ys), dy));
+    if (!dx && !dy) return { dx: 0, dy: 0, places: 0, objects: 0, terrain: 0 };
     return this.tx(() => {
-      const ids = carryPlaces ? this.all(`SELECT v.place_id AS id FROM v_place_region v JOIN place p ON p.id = v.place_id
+      const ids = c.places ? this.all(`SELECT v.place_id AS id FROM v_place_region v JOIN place p ON p.id = v.place_id
                                            JOIN vocab_term k ON k.id = p.kind_term_id
                                           WHERE v.region_id = ? AND k.code <> 'birth_house'`, regionId).map(x => x.id) : [];
+      const objs = c.objects ? this.objectsInRegion(regionId) : [];
+      // the ground under the region, read before anything moves
+      let ground = [];
+      if (c.terrain) {
+        const h = new Map(this.all('SELECT x, y, h FROM terrain_cell WHERE depth = ?', r.depth).map(t => [t.x * 1000 + t.y, t.h]));
+        ground = cells.map(({ x, y }) => [x, y, h.get(x * 1000 + y) ?? 0]);
+      }
       this.run('DELETE FROM region_cell WHERE region_id = ?', regionId);
       const ins = this.db.prepare('INSERT OR IGNORE INTO region_cell(region_id, x, y) VALUES (?, ?, ?)');
-      for (const c of cells) ins.run(regionId, c.x + dx, c.y + dy);
+      for (const cl of cells) ins.run(regionId, cl.x + dx, cl.y + dy);
       for (const id of ids) this.run(`UPDATE place SET x = MIN(399.75, MAX(0, x + ?)), y = MIN(399.75, MAX(0, y + ?)), updated_at = datetime('now') WHERE id = ?`, dx, dy, id);
+      const r2 = v => Math.round(v * 100) / 100;
+      for (const id of objs) {
+        const g = JSON.parse(this.get('SELECT geometry FROM map_object WHERE id = ?', id).geometry);
+        if (g.points) g.points = g.points.map(([x, y]) => [r2(x + dx), r2(y + dy)]);
+        if (g.point) g.point = [r2(g.point[0] + dx), r2(g.point[1] + dy)];
+        this.run(`UPDATE map_object SET geometry = ?, updated_at = datetime('now') WHERE id = ?`, JSON.stringify(g), id);
+      }
+      let raised = 0;
+      if (c.terrain && ground.some(g => g[2])) {
+        const del = this.db.prepare('DELETE FROM terrain_cell WHERE depth = ? AND x = ? AND y = ?');
+        for (const [x, y, h] of ground) if (h) del.run(r.depth, x, y); // its hills and hollows leave their old cells
+        const put = this.db.prepare(`INSERT INTO terrain_cell(depth, x, y, h) VALUES (?, ?, ?, ?)
+                                     ON CONFLICT(depth, x, y) DO UPDATE SET h = excluded.h`);
+        for (const [x, y, h] of ground) if (h) { put.run(r.depth, x + dx, y + dy, h); raised++; }
+      }
       this.run(`UPDATE place SET region_id = (SELECT region_id FROM v_place_region v WHERE v.place_id = place.id
                                                ORDER BY v.region_cells, v.region_id LIMIT 1)
                 WHERE depth = ?`, r.depth);
-      return { dx, dy, places: ids.length };
+      return { dx, dy, places: ids.length, objects: objs.length, terrain: raised };
     });
   }
 
@@ -336,7 +378,8 @@ export class MapStore extends Store {
       if (regions.length) { dx = dx < 0 ? Math.ceil(dx) : Math.floor(dx); dy = dy < 0 ? Math.ceil(dy) : Math.floor(dy); }
     }
     return this.tx(() => {
-      for (const id of regions) this.moveRegion(id, dx, dy, false);
+      // selected regions take their ground along; markers and shapes inside them move only if selected themselves
+      for (const id of regions) this.moveRegion(id, dx, dy, { places: false, objects: false, terrain: true });
       for (const id of objects) {
         const o = this.get('SELECT geometry FROM map_object WHERE id = ?', id);
         const g = JSON.parse(o?.geometry ?? 'null');

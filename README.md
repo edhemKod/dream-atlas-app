@@ -24,7 +24,7 @@ The screenshots show a made-up demo world (`node app/test/seed-showcase.mjs demo
 ## What's in it
 
 - **Map maker.** Infinite canvas with zoom and pan, 90 marker types with doors between depths, painted regions (they may overlap), paths (streets, rivers, railways, bridges, tunnels, sky bridges...), areas (water, meadow, woodland, rock, fog), labels, undo and redo, multi-select, search.
-- **3D view.** The three depths stacked as terrain with hills, water, waterfalls, roads, buildings with windows, day and night, and your dreams floating over the places where they happened.
+- **3D view.** The three depths stacked as terrain with hills, water, waterfalls, roads, buildings with windows, day and night, and your dreams floating over the places where they happened. Markers, regions, paths, areas and labels can be drawn right there, on whichever layer is under the pointer, and a region can be dragged to a new spot with everything inside it, hills included.
 - **Journal.** Write a dream in the morning with only a date, your words, a mood and a rough quadrant; add the rest later: type, lucidity, vividness, themes, motifs, feelings, characters, life area - quality - feeling triplets, places that looked different, sketches. Old remembered dreams can be logged by month, year or life period.
 - **Map modes.** Terrain, Mood, Themes, Lucidity, Feelings, Quadrants, Change and Life, with a time range and a life lane timeline under the map.
 - **Life and people.** Life periods and events with their own triplets; the people who keep appearing in your dreams, each with the dreams they were in.

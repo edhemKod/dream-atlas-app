@@ -493,8 +493,10 @@ body.page-mode .lane { display: none !important; }
 @media (max-width: 1100px) { .hm-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hm-two { grid-template-columns: 1fr; } }
 
 /* all three layers at once */
-body.stack-mode .toolbar, body.stack-mode .lane, body.stack-mode .zoom,
-body.stack-mode .coords, body.stack-mode .banner { display: none !important; }
+body.stack-mode .lane, body.stack-mode .zoom, body.stack-mode .coords { display: none !important; }
+/* the drawing tools work in 3D too; the 2D-only switches (grid, relief, export...) and the hand stay hidden */
+body.stack-mode .toolbar [data-toggle], body.stack-mode .toolbar [data-tool="pan"], body.stack-mode .toolbar .tb-sep,
+body.stack-mode .toolbar #export-png, body.stack-mode .toolbar [data-lane] { display: none !important; }
 .st-legend { display: grid; gap: 4px; font-size: 12px; color: var(--ink2); }
 .st-legend span { display: flex; align-items: center; gap: 8px; }
 .st-legend i { width: 22px; height: 0; border-top: 3px solid; flex: none; }

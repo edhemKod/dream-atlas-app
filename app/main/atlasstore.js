@@ -66,7 +66,13 @@ export class AtlasStore extends MapStore {
           { table: 'place', key: ['id'], where: 'depth = ? AND x >= ? AND x < ? AND y >= ? AND y < ?', params: [depth, box[0], box[1] + 1, box[2], box[3] + 1], updateOnly: true },
         ];
       }
-      case 'updateRegion': case 'moveRegion': case 'deleteRegion': return regionScopes(args[0], regionDepth(args[0]));
+      case 'updateRegion': case 'deleteRegion': return regionScopes(args[0], regionDepth(args[0]));
+      case 'moveRegion': { // the region, plus the shapes and ground it may carry along
+        const depth = regionDepth(args[0]);
+        return [...regionScopes(args[0], depth),
+          { table: 'map_object', key: ['id'], where: 'depth = ?', params: [depth], updateOnly: true },
+          { table: 'terrain_cell', key: ['depth', 'x', 'y'], where: 'depth = ?', params: [depth] }];
+      }
       case 'createObject': return [{ table: 'map_object', key: ['id'], where: 'id = ?', params: [result] }];
       case 'updateObject': case 'deleteObject': return [{ table: 'map_object', key: ['id'], where: 'id = ?', params: [args[0]] }];
       case 'linkPlaces': return [
@@ -88,6 +94,8 @@ export class AtlasStore extends MapStore {
           { table: 'map_object', key: ['id'], where: `id IN (${q(sel.objects)})`, params: ids(sel.objects) },
           { table: 'dream_location', key: ['id'], where: `place_id IN (${q(sel.places)}) OR region_id IN (${q(sel.regions)})`, params: [...ids(sel.places), ...ids(sel.regions)], keepRows: true },
           { table: 'place_version', key: ['id'], where: `place_id IN (${q(sel.places)})`, params: ids(sel.places), keepRows: true },
+          // moved regions take their hills along
+          ...(method === 'bulkMove' && sel.regions?.length ? [{ table: 'terrain_cell', key: ['depth', 'x', 'y'], where: 'depth = ?', params: [depth] }] : []),
         ];
       }
       case 'bulkOrder': return [{ table: 'map_object', key: ['id'], where: `id IN (${(args[0].length ? args[0] : [-1]).map(() => '?').join(',')})`, params: args[0].length ? args[0] : [-1] }];

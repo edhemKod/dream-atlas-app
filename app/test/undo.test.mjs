@@ -192,6 +192,36 @@ ok(s.getMap('underground').links.length === 1, 'undoing the delete brings the li
   ok(place(pl).region_id === r && s.all('SELECT * FROM region_cell WHERE region_id = ?', r).length === 2, 'redo paints again');
 }
 
+// moving a region carries the paths, areas, labels and hills inside it; one undo puts everything back
+{
+  const D = 'underground', r = U('createRegion', { name: 'Hill town', depth: D });
+  U('paintCells', r, [[300, 300], [301, 300], [300, 301], [301, 301], [302, 300]]);
+  const inPath = U('createObject', { kind: 'path', depth: D, style: 'tunnel', geometry: { points: [[300.2, 300.5], [302.8, 300.5]] } });
+  const inArea = U('createObject', { kind: 'terrain', depth: D, style: 'cavern', geometry: { points: [[300.1, 300.1], [301.9, 300.1], [301.9, 301.9]] } });
+  const inLabel = U('createObject', { kind: 'label', depth: D, geometry: { point: [300.5, 301.5] }, props: { text: 'Hi' } });
+  const across = U('createObject', { kind: 'path', depth: D, style: 'tunnel', geometry: { points: [[300.5, 300.5], [320, 300.5]] } });
+  U('paintTerrain', D, [[300, 300, 4], [301, 301, -2], [310, 300, 6], [306, 303, 3]]);
+  const h = (x, y) => s.get('SELECT h FROM terrain_cell WHERE depth = ? AND x = ? AND y = ?', D, x, y)?.h ?? 0;
+  const g = id => JSON.parse(s.get('SELECT geometry FROM map_object WHERE id = ?', id).geometry);
+  ok(s.objectsInRegion(r).sort().join() === [inPath, inArea, inLabel].sort().join(), 'objects wholly inside the region');
+  const mv = U('moveRegion', r, 5, 2, true);
+  ok(mv.objects === 3 && mv.terrain === 2, 'reports what it carried');
+  ok(g(inPath).points[0][0] === 305.2 && g(inPath).points[1][1] === 302.5, 'path inside moved');
+  ok(g(inArea).points[2][0] === 306.9 && g(inLabel).point[1] === 303.5, 'area and label inside moved');
+  ok(g(across).points[1][0] === 320, 'a path leaving the region stays');
+  ok(h(300, 300) === 0 && h(301, 301) === 0 && h(305, 302) === 4 && h(306, 303) === -2, 'hills and hollows moved, old cells flat');
+  ok(h(310, 300) === 6, 'ground outside untouched');
+  s.undo();
+  ok(g(inPath).points[0][0] === 300.2 && g(inLabel).point[0] === 300.5 && h(300, 300) === 4 && h(301, 301) === -2 && h(306, 303) === 3 && h(305, 302) === 0, 'one undo puts shapes and ground back');
+  s.redo(); ok(h(305, 302) === 4 && g(inArea).points[0][0] === 305.1, 'redo moves them again');
+  const kept = U('moveRegion', r, -1, 0, { places: true, objects: false, terrain: false });
+  ok(kept.objects === 0 && kept.terrain === 0 && h(305, 302) === 4 && g(inPath).points[0][0] === 305.2, 'carrying can be switched off');
+  // a selected region in a box selection takes its hills, not unselected shapes
+  U('bulkMove', { places: [], objects: [], regions: [r] }, 0, 3);
+  ok(h(305, 305) === 4 && h(305, 302) === 0 && g(inPath).points[0][1] === 302.5, 'bulk move carries ground only');
+  s.undo(); ok(h(305, 302) === 4 && h(305, 305) === 0, 'bulk move undo puts the ground back');
+}
+
 s.undoStack = []; ok(s.undo() === null, 'nothing to undo');
 
 s.close();

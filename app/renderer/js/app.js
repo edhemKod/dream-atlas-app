@@ -24,7 +24,7 @@ const st = {
   inbox: [], assigning: null, dreams: [], dreamDetail: null,
   showNames: true, showRelief: true, collapsed: new Set(), picking: null, showGhost: true, ghost: null,
   mode: 'terrain', range: 'all', modeAgg: null, modeLayer: null,
-  regionDraft: { name: '', color: null }, carryPlaces: true,
+  regionDraft: { name: '', color: null }, carryPlaces: true, carryShapes: true,
   regionBrowse: { q: '', quad: 'all', mood: 'any', life: '', sort: 'name' }, regionStats: null,
 };
 // Light per-viewer UI preferences (names toggle, collapsed marker groups). Storage can be unavailable, so never rely on it.
@@ -35,10 +35,11 @@ try {
   if (Array.isArray(p.collapsed)) st.collapsed = new Set(p.collapsed);
   if (['3m', '1y', 'all'].includes(p.range)) st.range = p.range;
   if (typeof p.carryPlaces === 'boolean') st.carryPlaces = p.carryPlaces;
+  if (typeof p.carryShapes === 'boolean') st.carryShapes = p.carryShapes;
   if (typeof p.showRelief === 'boolean') st.showRelief = p.showRelief;
 } catch { /* ignore */ }
 function savePrefs() {
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ showNames: st.showNames, collapsed: [...st.collapsed], range: st.range, carryPlaces: st.carryPlaces, showRelief: st.showRelief })); } catch { /* ignore */ }
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ showNames: st.showNames, collapsed: [...st.collapsed], range: st.range, carryPlaces: st.carryPlaces, carryShapes: st.carryShapes, showRelief: st.showRelief })); } catch { /* ignore */ }
 }
 const renderer = new Renderer($('#map'));
 let dirty = true;
@@ -115,6 +116,7 @@ async function loadMap(keepSelection = true) {
   redraw();
   renderInspector();
   if (st.mode !== 'terrain') loadModes();
+  if (st.stack) await stack.reload(); // an edit made in the 3D view shows there at once
 }
 // Terrain heights for the 2D relief: fetched and turned into a picture and contour lines only when they change.
 let reliefKey = '';
@@ -162,8 +164,7 @@ async function undoRedo(redo) {
   if (r === undefined) return; // error already shown
   if (!r) { toast(redo ? 'Nothing to redo.' : 'Nothing to undo.'); return; }
   toast(`${redo ? 'Redid' : 'Undid'}: ${r.label}`);
-  await loadMap();
-  if (st.stack) { await stack.reload(); return; }
+  await loadMap(); // reloads the 3D view too
   if (st.selection && !findSelected()) select(null); else renderInspector();
 }
 
@@ -262,9 +263,69 @@ const home = createHome({ st, api, safe, esc, $, setView,
 // If the graphics process drops the canvases (too much graphics memory, a driver hiccup), draw everything again
 // when they come back: the map, the library icons, the map mode colours.
 $('#map').addEventListener('contextrestored', () => { if (st.view === 'map') renderSide(); if (st.mode !== 'terrain') loadModes(true); redraw(); });
+// ---- drawing in the 3D view: the same tools as on the 2D map, on whichever layer is under the pointer ---------------
+// The 2D map's state (st.depth, st.map, the draft, the brush) follows the layer being drawn on, so placing, painting,
+// drawing and moving go through exactly the same code as in 2D. The right-hand panel is the 2D one while a drawing
+// tool is on or a region is selected; otherwise it is the 3D view's own.
+const EDIT3D = new Set(['stamp', 'region', 'path', 'area', 'label']);
+async function useDepth(depth) {
+  if (st.depth === depth && st.map) return;
+  const map = await safe(() => api('getMap', depth));
+  if (!map) return;
+  st.depth = depth; st.map = map; st.activeRegion = null; st.draft = []; st.selection = null; st.multi = null;
+  st.regionCache = new Map(map.regions.map(r => [r.id, buildRegionCache(r)]));
+  updateBanner();
+}
+const edit3d = {
+  tool: () => st.tool,
+  selection: () => st.stack && st.selection?.type === 'region' ? { type: 'region', id: st.selection.id, depth: st.depth } : null,
+  panelTaken: () => st.stack && (EDIT3D.has(st.tool) || !!st.selection),
+  renderPanel: () => renderInspector(),
+  clearSelection: () => { st.selection = null; st.multi = null; },
+  toolOff: () => { st.selection = null; if (st.tool !== 'select') setTool('select'); },
+  overlay: () => ({ depth: st.depth, draft: st.draft, painted: painted ? [...painted.values()] : null, erase: st.erasing, brush: st.brush }),
+  async paintStart(depth, x, y, alt) {
+    await useDepth(depth);
+    if (!st.activeRegion) { renderInspector(); toast(`Pick a region on ${DEPTH_LABEL[depth]} or create one in the panel on the right first.`); return false; }
+    st.erasing = st.regionErase || alt; painted = new Map(); paintAt(x, y); return true;
+  },
+  paintAt: (x, y) => { if (painted) paintAt(x, y); },
+  async paintEnd() {
+    const cells = painted ? [...painted.values()] : [], erase = st.erasing;
+    painted = null;
+    if (cells.length) { await safe(() => api('paintCells', st.activeRegion, cells, erase)); await loadMap(); }
+  },
+  async draftClick(depth, x, y, sx, sy, toS) {
+    await useDepth(depth);
+    if (st.tool === 'area' && st.draft.length >= 3) { const [fx, fy] = toS(...st.draft[0]); if (Math.hypot(fx - sx, fy - sy) < 9) { await finishDraft(); return; } }
+    const last = st.draft.at(-1);
+    if (last) { const [lx, ly] = toS(last[0], last[1]); if (Math.hypot(lx - sx, ly - sy) < 6) return; } // double-click repeats
+    st.draft.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+    updateBanner();
+  },
+  finish: () => finishDraft(),
+  async placeAt(tool, depth, x, y) {
+    await useDepth(depth);
+    if (tool === 'stamp') {
+      const snap = v => Math.round(v * 4) / 4;
+      const id = await safe(() => api('createPlace', { kind: st.stampKind, depth, x: snap(x), y: snap(y) }));
+      if (id) { await loadMap(); select({ type: 'place', id }); setTimeout(() => $('#ins-name')?.select(), 30); }
+    } else if (tool === 'label') {
+      const id = await safe(() => api('createObject', { kind: 'label', depth, geometry: { point: [Math.round(x * 10) / 10, Math.round(y * 10) / 10] }, props: { text: 'Label', size: 1.2 } }));
+      if (id) { await loadMap(); select({ type: 'object', id }); setTimeout(() => $('#ins-text')?.select(), 30); }
+    }
+  },
+  cancel: () => backToSelect(),
+  async selectRegion(depth, id) { await useDepth(depth); select({ type: 'region', id }); },
+  async moveRegion(id, depth, dx, dy) {
+    await useDepth(depth);
+    movedToast(await safe(() => api('moveRegion', id, dx, dy, carryNow())));
+    await loadMap();
+  },
+};
 const stack = createStack({ st, api, safe, toast, esc, $, canvas: $('#map'), renderer, redraw, openDream: n => journal.openDream(n),
-  isSpaceDown: () => spaceDown, kindLabel: code => st.kindByCode?.[code]?.label,
-  onExit: () => { loadRelief().then(redraw); $('#crumb-depth').textContent = DEPTH_LABEL[st.depth]; document.querySelectorAll('#depth-seg button').forEach(x => x.classList.toggle('on', x.dataset.depth === st.depth)); },
+  isSpaceDown: () => spaceDown, kindLabel: code => st.kindByCode?.[code]?.label, edit: edit3d,
+  onExit: () => { st.draft = []; painted = null; loadMap().then(redraw); $('#crumb-depth').textContent = DEPTH_LABEL[st.depth]; document.querySelectorAll('#depth-seg button').forEach(x => x.classList.toggle('on', x.dataset.depth === st.depth)); },
   openInMap: async ({ depth, place_id, x, y }) => {
     stack.exit();
     if (place_id) { await showLocation({ depth, place_id }); return; }
@@ -693,8 +754,14 @@ function startMove(held, wx, wy, top) {
   const carried = st.carryPlaces
     ? st.map.places.filter(p => p.kind !== 'birth_house' && set.has(Math.floor(p.x) * 1000 + Math.floor(p.y))).map(p => ({ p, x: p.x, y: p.y }))
     : [];
+  // paths, areas and labels lying wholly inside go along too (their hills follow on the server)
+  const inside = ([x, y]) => set.has(Math.floor(x) * 1000 + Math.floor(y));
+  const shapes = st.carryShapes
+    ? st.map.objects.filter(o => { const pts = o.geometry?.points ?? (o.geometry?.point ? [o.geometry.point] : []); return pts.length && pts.every(inside); })
+      .map(o => ({ o, g: JSON.parse(JSON.stringify(o.geometry)) }))
+    : [];
   const xs = r.cells.map(c => c[0]), ys = r.cells.map(c => c[1]);
-  return { type: 'move', what: 'region', id: r.id, wx, wy, dx: 0, dy: 0, click, orig: r.cells.map(c => [...c]), carried,
+  return { type: 'move', what: 'region', id: r.id, wx, wy, dx: 0, dy: 0, click, orig: r.cells.map(c => [...c]), carried, shapes,
     lim: [-Math.min(...xs), 399 - Math.max(...xs), -Math.min(...ys), 399 - Math.max(...ys)] };
 }
 function dragMove(d, wx, wy) {
@@ -712,6 +779,21 @@ function dragMove(d, wx, wy) {
   r.cells = d.orig.map(([x, y]) => [x + dx, y + dy]);
   st.regionCache.set(r.id, buildRegionCache(r));
   for (const c of d.carried) { c.p.x = Math.max(0, Math.min(399.75, c.x + dx)); c.p.y = Math.max(0, Math.min(399.75, c.y + dy)); }
+  moveShapes(d.shapes, dx, dy);
+}
+function moveShapes(shapes, dx, dy) {
+  const r2 = v => Math.round(v * 100) / 100;
+  for (const { o, g } of shapes ?? []) {
+    if (g.points) o.geometry.points = g.points.map(([x, y]) => [r2(x + dx), r2(y + dy)]);
+    if (g.point) o.geometry.point = [r2(g.point[0] + dx), r2(g.point[1] + dy)];
+  }
+}
+const carryNow = () => ({ places: st.carryPlaces, objects: st.carryShapes, terrain: st.carryShapes });
+function movedToast(res) {
+  if (!res) return;
+  const bits = [res.places && `${res.places} marker${res.places === 1 ? '' : 's'}`, res.objects && `${res.objects} path${res.objects === 1 ? '' : 's'} or area${res.objects === 1 ? '' : 's'}`,
+    res.terrain && `${res.terrain} raised or sunk cell${res.terrain === 1 ? '' : 's'}`].filter(Boolean);
+  if (bits.length) toast(`Moved the region with ${bits.join(', ')}. Ctrl Z undoes it.`, false);
 }
 async function endMove(d, commit) {
   if (!commit) {
@@ -720,6 +802,7 @@ async function endMove(d, commit) {
       const r = st.map.regions.find(x => x.id === d.id);
       if (r) { r.cells = d.orig; st.regionCache.set(r.id, buildRegionCache(r)); }
       for (const c of d.carried) { c.p.x = c.x; c.p.y = c.y; }
+      moveShapes(d.shapes, 0, 0);
     }
     redraw(); return;
   }
@@ -727,8 +810,7 @@ async function endMove(d, commit) {
     const o = st.map.objects.find(x => x.id === d.id);
     if (o) await safe(() => api('updateObject', o.id, { geometry: o.geometry, moved: true }));
   } else {
-    const res = await safe(() => api('moveRegion', d.id, d.dx, d.dy, st.carryPlaces));
-    if (res?.places) toast(`Moved the region and ${res.places} marker${res.places === 1 ? '' : 's'} in it. Ctrl Z undoes it.`, false);
+    movedToast(await safe(() => api('moveRegion', d.id, d.dx, d.dy, carryNow())));
   }
   await loadMap();
 }
@@ -820,7 +902,8 @@ async function assignAt(sx, sy, wx, wy) {
 // ---- keyboard -----------------------------------------------------------------------
 
 window.addEventListener('keydown', async e => {
-  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+  // a checkbox or a button that was clicked last keeps no keys; only fields you type into do
+  const typing = typesText(document.activeElement) || document.activeElement?.tagName === 'SELECT';
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#search').focus(); $('#search').select(); return; }
   if (typing) { if (e.key === 'Escape') document.activeElement.blur(); return; }
   if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase())) {
@@ -844,11 +927,19 @@ window.addEventListener('keydown', async e => {
     else select(null);
     updateBanner(); redraw(); return;
   }
-  if (st.stack && st.view === 'map') { // the three-layer view has its own mouse controls; only panning and names here
+  if (st.stack && st.view === 'map') { // the three-layer view has its own mouse controls; panning, names and the drawing tools here
     const sk = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const tools = { v: 'select', m: 'stamp', b: 'region', p: 'path', f: 'area', t: 'label' };
+    if (e.key === 'Enter' && st.draft.length) { await finishDraft(); return; }
+    if (e.key === 'Backspace' && st.draft.length) { st.draft.pop(); updateBanner(); redraw(); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && st.selection) { await deleteSelection(); return; }
     if (PAN_KEYS[sk]) { e.preventDefault(); startKeyPan(sk, e.shiftKey); }
+    else if (tools[sk] && !journal.drawerOpen) setTool(tools[sk]);
     else if (sk === 'n') { toggle('names'); stack.renderPanel(); }
     else if (MODES.some(m => m.key === sk)) setMode(MODES.find(m => m.key === sk).id);
+    else if (sk === 'e' && st.tool === 'region') setRegionErase(!st.regionErase);
+    else if (sk === '[' && st.tool === 'region') setBrush(Math.max(1, st.brush - 2));
+    else if (sk === ']' && st.tool === 'region') setBrush(Math.min(9, st.brush + 2));
     return;
   }
   if (e.key === 'Enter' && st.draft.length) { await finishDraft(); return; }
@@ -985,6 +1076,7 @@ async function deleteSelection() {
 // ---- tools, toggles, depth ----------------------------------------------------------------
 
 function setTool(tool) {
+  if (st.stack && tool !== 'select' && stack.tool.on) stack.setTool(false);
   st.tool = tool; st.draft = [];
   if (tool !== 'select' && tool !== 'pan') st.multi = null;
   document.querySelectorAll('#toolbar [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
@@ -1098,7 +1190,8 @@ document.querySelectorAll('#depth-seg button[data-depth]').forEach(b => b.addEve
 $('#stack-btn').addEventListener('click', async () => {
   if (st.stack) return;
   if (st.view !== 'map') await setView('map');
-  st.picking = null; st.linking = null; st.assigning = null; st.draft = []; painted = null;
+  st.picking = null; st.linking = null; st.assigning = null; st.draft = []; painted = null; st.selection = null; st.multi = null;
+  if (st.tool === 'pan') setTool('select');
   document.querySelectorAll('#depth-seg button').forEach(x => x.classList.toggle('on', x.id === 'stack-btn'));
   $('#crumb-depth').textContent = 'All layers';
   await stack.enter();
@@ -1380,6 +1473,7 @@ async function mountRegionBrowser(box, token) {
 
 function select(sel) {
   st.selection = sel; st.multi = null;
+  if (st.stack && sel) stack.clearSel();
   if (sel?.type === 'region' && st.tool === 'region') st.activeRegion = sel.id;
   renderInspector(); redraw();
 }
@@ -1421,7 +1515,7 @@ const onCommit = (el, fn) => { el.addEventListener('change', fn); el.addEventLis
 let inspectorToken = 0;
 async function renderInspector() {
   const el = $('#inspector');
-  if (st.stack) { stack.renderPanel(); return; }
+  if (st.stack && !edit3d.panelTaken()) { stack.renderPanel(); return; }
   const token = ++inspectorToken;
   const sel = st.selection, item = findSelected();
   if (!st.map) { el.innerHTML = ''; return; }
@@ -1526,10 +1620,12 @@ async function renderInspector() {
       <div id="ins-dreams"><div class="hint">Loading dreams...</div></div>
       <div><label class="field-label" for="ins-desc">Description</label><textarea class="txt" id="ins-desc">${esc(r.description)}</textarea></div>
       <div><label class="field-label" for="ins-int">What part of me is this?</label><textarea class="txt" id="ins-int" placeholder="Your own reading of this region">${esc(r.interpretation)}</textarea></div>
-      <div><span class="field-label">Moving</span><div class="checks"><label><input type="checkbox" id="ins-carry" ${st.carryPlaces ? 'checked' : ''}> Markers inside move with the region</label></div>
-        <div class="hint">Drag the selected region to move it. The birth house always stays put.</div></div>
+      <div><span class="field-label">Moving</span><div class="checks"><label><input type="checkbox" id="ins-carry" ${st.carryPlaces ? 'checked' : ''}> Markers inside move with the region</label>
+        <label><input type="checkbox" id="ins-carry-shapes" ${st.carryShapes ? 'checked' : ''}> Paths, areas, labels and hills inside move with it</label></div>
+        <div class="hint">Drag the selected region to move it, here or in the 3D view. A path or area goes along only when it lies wholly inside. The birth house always stays put.</div></div>
       <div class="row-btns"><button class="btn primary" id="ins-paint">Paint this region</button><button class="btn danger" id="ins-del">Delete</button></div>`;
     el.querySelector('#ins-carry').addEventListener('change', e => { st.carryPlaces = e.target.checked; savePrefs(); });
+    el.querySelector('#ins-carry-shapes').addEventListener('change', e => { st.carryShapes = e.target.checked; savePrefs(); });
     const save = async f => { await safe(() => api('updateRegion', r.id, f)); await loadMap(); };
     onCommit(el.querySelector('#ins-name'), e => save({ name: e.target.value }));
     el.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => save({ color: b.dataset.c })));

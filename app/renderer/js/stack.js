@@ -33,7 +33,7 @@ const DEFAULT_VIEW = { yaw: -0.55, pitch: 0.78, gap: 70 };
 const FADE = 0.15;            // everything outside a focused building
 const FLOOR_UP = '#7FB2C4', FLOOR_DOWN = '#8F86B5', FLOOR_GROUND = '#C9C2B2';
 
-export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, redraw, isSpaceDown, onExit, openInMap, kindLabel, openDream }) {
+export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, redraw, isSpaceDown, onExit, openInMap, kindLabel, openDream, edit }) {
   const S = {
     on: false, maps: null, tex: {}, B: null, ts: 4,
     view: { ...DEFAULT_VIEW, s: 2.2, px: 0, py: 0 },
@@ -76,6 +76,7 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     ]);
     if (maps.some(m => !m)) return false;
     S.maps = Object.fromEntries(DEPTHS.map((d, i) => [d, maps[i]]));
+    S.regionIdx = null;
     DEPTHS.forEach((d, i) => { S.terrain[d] = new Map((ter[i] ?? []).map(([x, y, h]) => [x * 1000 + y, h])); S.mesh[d] = null; S.decor[d] = null; });
     S.angles = new Map();
     S.water = Object.fromEntries(DEPTHS.map(d => [d, buildWater(S.maps[d])]));
@@ -266,6 +267,7 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     tick('scene');
     atmosphere(c);
     if (S.tool.on) drawBrush(c);
+    drawEdit(c);
     if (S.show.dreams !== false) drawDreams(c, vis);
     tick('markers'); drawLinks(c);
     drawLabels(c); tick('labels');
@@ -971,6 +973,94 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     }
     ctx.restore();
   }
+  // ---- drawing on the layers with the 2D tools (markers, regions, paths, areas, labels) and moving regions ----------
+  const EDIT_TOOLS = ['stamp', 'region', 'path', 'area', 'label'];
+  const editTool = () => { const t = edit?.tool(); return S.on && !S.tool.on && EDIT_TOOLS.includes(t) ? t : null; };
+  const groundPt = (d, x, y, c) => proj(x, y, zOf(d) + groundAt(d, x, y), c);
+  // the outline of a set of cells, on the ground; dx, dy shift it (a region being dragged carries its hills along)
+  function outlineCells(ctx, d, cells, dx, dy, c) {
+    const set = new Set(cells.map(([x, y]) => x * 1000 + y));
+    const seg = (ax, ay, bx, by) => {
+      const [x1, y1] = proj(ax + dx, ay + dy, zOf(d) + groundAt(d, ax, ay), c), [x2, y2] = proj(bx + dx, by + dy, zOf(d) + groundAt(d, bx, by), c);
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    };
+    ctx.beginPath();
+    for (const [x, y] of cells) {
+      if (!set.has(x * 1000 + y - 1)) seg(x, y, x + 1, y);
+      if (!set.has(x * 1000 + y + 1)) seg(x, y + 1, x + 1, y + 1);
+      if (!set.has((x - 1) * 1000 + y)) seg(x, y, x, y + 1);
+      if (!set.has((x + 1) * 1000 + y)) seg(x + 1, y, x + 1, y + 1);
+    }
+  }
+  function fillCells(ctx, d, cells, c) {
+    ctx.beginPath();
+    for (const [x, y] of cells) {
+      const q = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]].map(([a, b]) => groundPt(d, a, b, c));
+      ctx.moveTo(...q[0]); ctx.lineTo(...q[1]); ctx.lineTo(...q[2]); ctx.lineTo(...q[3]); ctx.closePath();
+    }
+  }
+  function drawEdit(c) {
+    if (!S.maps || !edit) return;
+    const { ctx } = renderer;
+    // the region selected for moving, and where it would land while it is dragged
+    const sel = edit.selection?.();
+    if (sel?.type === 'region' && S.show[sel.depth]) {
+      const r = S.maps[sel.depth]?.regions.find(x => x.id === sel.id);
+      if (r) {
+        const mv = S.drag?.type === 'rmove' && S.drag.moved ? S.drag : null;
+        ctx.save(); ctx.lineJoin = 'round';
+        if (mv) { outlineCells(ctx, sel.depth, r.cells, 0, 0, c); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(106,100,184,0.6)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]); }
+        outlineCells(ctx, sel.depth, r.cells, mv?.dx ?? 0, mv?.dy ?? 0, c);
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = '#6A64B8'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+      }
+    }
+    const t = editTool();
+    if (!t) return;
+    const ov = edit.overlay();
+    const m = S.mouse;
+    const lock = S.drag?.type === 'rpaint' ? S.drag.depth : ov.draft?.length ? ov.depth : null;
+    let hit = null;
+    if (m) {
+      if (lock) { const [x, y] = pickGround(m[0], m[1], lock, c); if (x >= 0 && y >= 0 && x < 400 && y < 400) hit = { depth: lock, x, y }; }
+      else hit = groundHit(m[0], m[1]);
+    }
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (t === 'region') {
+      const col = ov.erase ? '#E0484A' : '#6A64B8';
+      if (ov.painted?.length && lock) { fillCells(ctx, lock, ov.painted, c); ctx.fillStyle = ov.erase ? 'rgba(224,72,74,0.25)' : 'rgba(106,100,184,0.28)'; ctx.fill(); }
+      if (hit) {
+        const n = ov.brush, half = Math.floor(n / 2), x0 = Math.floor(hit.x) - half, y0 = Math.floor(hit.y) - half, cells = [];
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) cells.push([x0 + i, y0 + j]);
+        outlineCells(ctx, hit.depth, cells, 0, 0, c); ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.stroke();
+      }
+    } else if (t === 'path' || t === 'area') {
+      const d = ov.depth, pts = (ov.draft ?? []).map(([x, y]) => groundPt(d, x, y, c));
+      if (pts.length) {
+        ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p));
+        if (hit && hit.depth === d) ctx.lineTo(...groundPt(d, hit.x, hit.y, c));
+        if (t === 'area' && pts.length >= 2) ctx.lineTo(...pts[0]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = '#6A64B8'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+        for (const [i, p] of pts.entries()) { ctx.beginPath(); ctx.arc(p[0], p[1], i === 0 && t === 'area' ? 5 : 3.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#6A64B8'; ctx.lineWidth = 1.6; ctx.stroke(); }
+      }
+      if (hit && (!pts.length || hit.depth === d)) { const [x, y] = groundPt(hit.depth, hit.x, hit.y, c); ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fillStyle = '#6A64B8'; ctx.fill(); }
+    } else if (hit) { // a marker or a label lands here
+      const [x, y] = groundPt(hit.depth, hit.x, hit.y, c);
+      ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = '#6A64B8'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fillStyle = '#6A64B8'; ctx.fill();
+    }
+    if (hit) { // which layer and cell it goes to
+      ctx.font = `600 11px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      const label = `${LABEL[hit.depth]} · ${Math.floor(hit.x)}, ${Math.floor(hit.y)}`;
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.strokeText(label, m[0] + 14, m[1] + 12);
+      ctx.fillStyle = '#2B2A5A'; ctx.fillText(label, m[0] + 14, m[1] + 12);
+    }
+    ctx.restore();
+  }
+
   function paintAt(sx, sy) {
     const d = S.tool.depth, [x, y] = unproj(sx, sy, zOf(d));
     if (!inSheet(x, y)) return;
@@ -1412,6 +1502,36 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     for (const d of visibleDepths().slice().reverse()) { const [x, y] = unproj(sx, sy, zOf(d), c); if (inSheet(x, y)) return { depth: d, x, y }; }
     return null;
   }
+  // The point of a layer's ground under the pointer, hills included: start from the flat layer and follow the
+  // slope a few times (each step moves the guess to where the ray meets the ground at the last guess's height).
+  function pickGround(sx, sy, d, c = cam()) {
+    const z0 = zOf(d);
+    let [x, y] = unproj(sx, sy, z0, c);
+    for (let i = 0; i < 5; i++) { const g = groundAt(d, x, y); [x, y] = unproj(sx, sy, z0 + g, c); }
+    return [x, y];
+  }
+  // The topmost visible layer whose ground is under the pointer.
+  function groundHit(sx, sy) {
+    const c = cam();
+    for (const d of visibleDepths().slice().reverse()) {
+      const [x, y] = pickGround(sx, sy, d, c);
+      if (inSheet(x, y) && x >= 0 && y >= 0 && x < 400 && y < 400) return { depth: d, x, y };
+    }
+    return null;
+  }
+  // Which region a cell belongs to on a layer: the smallest one that has it, like on the 2D map.
+  function regionAt(d, x, y) {
+    if (!S.regionIdx?.[d]) {
+      S.regionIdx ??= {};
+      const idx = new Map();
+      for (const r of S.maps[d].regions) for (const [cx, cy] of r.cells) {
+        const k = cx * 1000 + cy, cur = idx.get(k);
+        if (!cur || cur.cells.length > r.cells.length) idx.set(k, r);
+      }
+      S.regionIdx[d] = idx;
+    }
+    return S.regionIdx[d].get(Math.floor(x) * 1000 + Math.floor(y)) ?? null;
+  }
 
   // ---- focusing a building ----------------------------------------------------------------------------------
   function focusOn(p) {
@@ -1424,6 +1544,7 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     save(); renderPanel(); redraw();
   }
   function setTool(on) {
+    if (on) edit?.toolOff(); // shaping terrain puts the 2D drawing tools away
     S.tool.on = on; S.focus = null; S.sel = null; S.mesh = {}; // put away: the smooth shapes are worked out once, here
     canvas.style.cursor = on ? 'crosshair' : '';
     renderPanel(); redraw();
@@ -1455,7 +1576,7 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     S.idleTimer = setTimeout(() => { S.moving = false; redraw(); }, 160);
   }
   const pos = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  canvas.addEventListener('pointerdown', e => {
+  canvas.addEventListener('pointerdown', async e => {
     if (!S.on) return;
     closePop();
     const [sx, sy] = pos(e);
@@ -1475,6 +1596,24 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
       paintAt(sx, sy); redraw();
       return;
     }
+    const et = editTool();
+    if (et) { // drawing with a 2D tool: left places or draws, right or middle drag (or Space) moves the view
+      if (e.button === 1 || e.button === 2 || isSpaceDown()) { S.drag = { ...base, type: 'pan', right: e.button === 2, edit: true }; canvas.style.cursor = 'grabbing'; return; }
+      if (e.button !== 0) return;
+      const ov = edit.overlay(), lock = (et === 'path' || et === 'area') && ov.draft?.length ? ov.depth : null;
+      let hit;
+      if (lock) { const [x, y] = pickGround(sx, sy, lock); hit = x >= 0 && y >= 0 && x < 400 && y < 400 ? { depth: lock, x, y } : null; }
+      else hit = groundHit(sx, sy);
+      if (!hit) { toast('Click on one of the layers.', false); return; }
+      S.sel = null;
+      const toS = (x, y) => groundPt(hit.depth, x, y);
+      if (et === 'region') {
+        if (await edit.paintStart(hit.depth, hit.x, hit.y, e.altKey)) S.drag = { ...base, type: 'rpaint', depth: hit.depth };
+      } else if (et === 'path' || et === 'area') await edit.draftClick(hit.depth, hit.x, hit.y, sx, sy, toS);
+      else await edit.placeAt(et, hit.depth, hit.x, hit.y);
+      redraw();
+      return;
+    }
     if (e.button === 1 || e.button === 2 || isSpaceDown()) { S.drag = { ...base, type: 'pan', right: e.button === 2 }; canvas.style.cursor = 'grabbing'; return; }
     if (e.button !== 0) return;
     const o = S.show.dreams !== false ? hitOrb(sx, sy) : null;
@@ -1485,7 +1624,16 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     if (f) { S.drag = { ...base, type: 'link', from: f.p, fromFloor: f.level, slab: f }; return; }
     const l = hitLink(sx, sy);
     if (l) { S.drag = { ...base, type: 'pick-link', link: l }; return; }
-    S.drag = { ...base, type: 'orbit', pivot: pivotAtCentre() };
+    // a region: a click selects it, dragging the selected one moves it (with what is inside, like in 2D)
+    const g = edit ? groundHit(sx, sy) : null, reg = g ? regionAt(g.depth, g.x, g.y) : null, sel = edit?.selection?.();
+    if (reg && sel?.type === 'region' && sel.id === reg.id) {
+      const xs = reg.cells.map(c => c[0]), ys = reg.cells.map(c => c[1]);
+      S.drag = { ...base, type: 'rmove', depth: g.depth, region: reg, z: zOf(g.depth) + groundAt(g.depth, g.x, g.y), x0: g.x, y0: g.y, dx: 0, dy: 0,
+        lim: [-Math.min(...xs), 399 - Math.max(...xs), -Math.min(...ys), 399 - Math.max(...ys)] };
+      canvas.style.cursor = 'move';
+      return;
+    }
+    S.drag = { ...base, type: 'orbit', pivot: pivotAtCentre(), clickRegion: reg ? { id: reg.id, depth: g.depth } : null };
     canvas.style.cursor = 'grabbing';
   });
   canvas.addEventListener('pointermove', e => {
@@ -1496,7 +1644,17 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     if (d && Math.hypot(sx - d.sx, sy - d.sy) > 3) d.moved = true;
     let changed = false;
     if (S.tool.on) changed = true; // the brush outline follows the pointer
+    if (editTool()) changed = true; // the brush, the next point or the marker spot follows the pointer
     if (d?.type === 'paint') { paintAt(sx, sy); changed = true; }
+    else if (d?.type === 'rpaint') {
+      const [x, y] = pickGround(sx, sy, d.depth);
+      if (x >= 0 && y >= 0 && x < 400 && y < 400) edit.paintAt(x, y);
+      changed = true;
+    } else if (d?.type === 'rmove') {
+      const [x, y] = unproj(sx, sy, d.z);
+      const dx = Math.max(d.lim[0], Math.min(d.lim[1], Math.round(x - d.x0))), dy = Math.max(d.lim[2], Math.min(d.lim[3], Math.round(y - d.y0)));
+      if (dx !== d.dx || dy !== d.dy) { d.dx = dx; d.dy = dy; changed = true; }
+    }
     else if (d?.type === 'orbit' && d.moved) {
       S.view.yaw = d.view.yaw - (sx - d.sx) * 0.006;
       S.view.pitch = Math.max(0.3, Math.min(1.45, d.view.pitch + (sy - d.sy) * 0.004));
@@ -1506,7 +1664,7 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
       S.view.px = d.view.px + (sx - d.sx); S.view.py = d.view.py + (sy - d.sy);
       changed = true; moved();
     }
-    if (!S.tool.on && !d && S.show.dreams !== false) {
+    if (!S.tool.on && !editTool() && !d && S.show.dreams !== false) {
       const o = hitOrb(sx, sy), was = S.hoverOrb;
       S.hoverOrb = o ? { spot: o.spot, i: o.i } : null;
       if (o) {
@@ -1517,7 +1675,7 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
       }
       if (was) changed = true;
     }
-    if (!S.tool.on && (!d || d.type === 'link')) {
+    if (!S.tool.on && !editTool() && (!d || d.type === 'link')) {
       const dragging = d?.type === 'link' && d.moved;
       const m = hitMarker(sx, sy, dragging);
       const f = m ? null : hitFloor(sx, sy, dragging);
@@ -1537,6 +1695,12 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     canvas.style.cursor = '';
     if (!d) return;
     if (d.type === 'paint') { await endStroke(); return; }
+    if (d.type === 'rpaint') { await edit.paintEnd(); redraw(); return; }
+    if (d.type === 'rmove') {
+      if (d.moved && (d.dx || d.dy)) await edit.moveRegion(d.region.id, d.depth, d.dx, d.dy);
+      redraw(); return;
+    }
+    if (d.edit && d.right && !d.moved) { await edit.cancel(); redraw(); return; } // right click: back to Select, like in 2D
     if (S.tool.on && d.right && !d.moved) { setTool(false); return; } // right click: put the terrain tool away
     if (d.type === 'orb') {
       if (!d.moved) { S.sel = { type: 'dreams', key: d.orb.spot.key }; renderPanel(); }
@@ -1544,7 +1708,8 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     }
     if (d.type === 'orbit' || d.type === 'pan') {
       if (d.moved) save();
-      else if (d.type === 'orbit' || d.right) { if (!unfocus()) { S.sel = null; renderPanel(); } }
+      else if (d.type === 'orbit' && d.clickRegion && !S.focus) { S.sel = null; await edit.selectRegion(d.clickRegion.depth, d.clickRegion.id); }
+      else if (d.type === 'orbit' || d.right) { if (!unfocus()) { S.sel = null; edit?.clearSelection(); renderPanel(); } }
     } else if (d.type === 'pick-link' && !d.moved) {
       S.sel = { type: 'link', id: d.link.id }; renderPanel();
     } else if (d.type === 'link') {
@@ -1574,8 +1739,11 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     v.s = ns; moved(); redraw();
     clearTimeout(S.saveTimer); S.saveTimer = setTimeout(save, 400);
   }, { passive: false });
-  canvas.addEventListener('dblclick', e => {
+  canvas.addEventListener('dblclick', async e => {
     if (!S.on || S.tool.on) return;
+    const et = editTool();
+    if (et === 'path' || et === 'area') { await edit.finish(); redraw(); return; }
+    if (et) return;
     const [sx, sy] = pos(e);
     const m = hitMarker(sx, sy) ?? hitFloor(sx, sy)?.p;
     if (m) { openInMap({ depth: m.depth, place_id: m.id }); return; }
@@ -1623,6 +1791,8 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
   function renderPanel() {
     const el = $('#inspector');
     if (!S.on) return;
+    if (S.sel) edit?.clearSelection(); // one selection at a time: this view's (markers, links, dreams) or the 2D one
+    if (!S.tool.on && edit?.panelTaken()) { edit.renderPanel(); return; } // drawing tools and selected regions use the 2D panel
     const links = S.maps ? allLinks() : [];
     const between = links.filter(l => l.a_depth !== l.b_depth).length;
     let body = '';
@@ -1702,6 +1872,7 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
       <div class="row-btns"><button class="btn primary" id="st-terrain" title="Raise hills and dig abysses, in blocks, in this view only">Shape terrain</button></div>
       <div class="row-btns"><button class="btn" id="st-reset">Reset view</button><button class="btn" id="st-names">${st.showNames !== false ? 'Hide names' : 'Show names'}</button></div>
       <div class="hint"><b>Make a tunnel:</b> drag a marker (or one floor of a building) onto another marker or floor, on the same or another layer. Click a line to change it, add a note or remove it.</div>
+      <div class="hint"><b>Draw here too:</b> the tools at the top (<kbd>M</kbd> marker, <kbd>B</kbd> region, <kbd>P</kbd> path, <kbd>F</kbd> area, <kbd>T</kbd> label) work on whichever layer is under the pointer. Click a region to select it, then drag it to move it with what is inside. Right click or <kbd>V</kbd> goes back to Select.</div>
       <div class="hint"><b>Buildings with floors</b> (▲▼ beside the marker): click to see their floors spread out. Add floors to any marker in its panel.</div>
       <div class="hint">Drag empty space to turn and tilt, right drag (or Space) to move, wheel to zoom. Double-click a marker or a spot to open it in the normal 2D map.</div>`;
     el.querySelectorAll('[data-show]').forEach(i => i.addEventListener('change', () => { S.show[i.dataset.show] = i.checked; if (!i.checked) freeTex(i.dataset.show); save(); redraw(); }));
@@ -1793,6 +1964,8 @@ export function createStack({ st, api, safe, toast, esc, $, canvas, renderer, re
     get view() { return S.view; },
     lookAt(x, y, d = 'surface') { S.view.px = 0; S.view.py = 0; const [sx, sy] = proj(x, y, zOf(d)); S.view.px = renderer.w / 2 - sx; S.view.py = renderer.h / 2 - sy; redraw(); },
     panBy(dx, dy) { S.view.px -= dx; S.view.py -= dy; moved(); redraw(); },
+    clearSel() { S.sel = null; },
+    toScreen: (x, y, d = 'surface') => S.B ? groundPt(d, x, y) : null, // where a map point is on screen (tests, tours)
     draw, renderPanel,
   };
 }
