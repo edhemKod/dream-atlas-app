@@ -26,7 +26,7 @@ const log = (...parts) => {
 process.on('uncaughtException', e => { log('Uncaught exception:', e); });
 process.on('unhandledRejection', e => { log('Unhandled rejection:', e); });
 
-log(`Starting Dream Atlas MCP server 0.6.1 on Node ${process.version} (${process.platform}), database ${dbPath}`);
+log(`Starting Dream Atlas MCP server 0.6.2 on Node ${process.version} (${process.platform}), database ${dbPath}`);
 let store = null, startupError = null;
 try {
   const driver = await loadDriver();
@@ -37,7 +37,7 @@ try {
   log('Startup failed:', e);
 }
 
-const server = new McpServer({ name: 'dream-atlas', version: '0.6.1' });
+const server = new McpServer({ name: 'dream-atlas', version: '0.6.2' });
 
 const reply = fn => async args => {
   if (!store) {

@@ -70,6 +70,13 @@ ok(s.getMap('surface').origin.x === 205, 'origin moved');
 s.undo();
 ok(s.getMap('surface').origin.x === 200 && place(bh).x === 200, 'undo moves the origin back');
 ok(s.undo() !== null && s.redo() !== null, 'history keeps going');
+// regression: undoing a new marker used to wipe the origin (it fell back to the grid centre)
+U('updatePlace', bh, { x: 238.75, y: 226.75 });
+U('createPlace', { name: 'Kiosk 2', kind: 'shop', depth: 'surface', x: 120, y: 120 });
+s.undo();
+ok(s.getMap('surface').origin.x === 238.75 && s.getMap('surface').origin.y === 226.75, 'undoing a new marker keeps the origin at the birth house');
+s.undo(); s.undo(); s.redo(); s.undo();
+ok(s.getMap('surface').origin.x === place(bh).x && s.getMap('surface').origin.y === place(bh).y, 'origin always equals the birth house');
 // place links
 const pA = U('createPlace', { kind: 'labyrinth', depth: 'surface', x: 50, y: 50 });
 const pB = U('createPlace', { kind: 'warehouse', depth: 'underground', x: 60, y: 60 });

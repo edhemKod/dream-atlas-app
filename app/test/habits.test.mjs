@@ -98,6 +98,20 @@ ok(o.nights({})[0].recalled === 1 && o.saveNight({ morning: '2026-10-01', recall
 ok(!migrate(o.db).migrated, 'second start: nothing to do');
 o.close();
 
+// v13: an older database whose origin lived in meta (wiped by an undo) gets the origin from the birth house
+const old2 = join(dir, 'old2.db');
+const o2 = new AtlasStore(old2, join(here, '..', 'db'), driver);
+o2.db.exec(`DROP VIEW v_origin;
+  CREATE VIEW v_origin AS SELECT CAST(COALESCE((SELECT value FROM meta WHERE key = 'origin_x'), '200') AS REAL) AS ox,
+    CAST(COALESCE((SELECT value FROM meta WHERE key = 'origin_y'), '200') AS REAL) AS oy;
+  UPDATE place SET x = 238.75, y = 226.75 WHERE name = 'Birth house';`);
+ok(o2.getMap('surface').origin.x === 200, 'old view: origin stuck at the grid centre');
+const m2 = migrate(o2.db);
+ok(m2.migrated && m2.added.includes('v_origin from the birth house'), 'origin view upgraded: ' + JSON.stringify(m2.added));
+ok(o2.getMap('surface').origin.x === 238.75 && o2.getMap('surface').origin.y === 226.75, 'origin follows the birth house after the upgrade');
+ok(!migrate(o2.db).migrated, 'second start: origin view left alone');
+o2.close();
+
 s.close();
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

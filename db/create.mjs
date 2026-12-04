@@ -60,10 +60,8 @@ export function createDatabase(dbPath, dbDir, open, { wal = true } = {}) {
   try {
     db.exec(readFileSync(join(dbDir, 'schema.sql'), 'utf8'));
     const setMeta = db.prepare('INSERT INTO meta(key, value) VALUES (?, ?)');
-    setMeta.run('schema_version', '12');
+    setMeta.run('schema_version', '13');
     setMeta.run('grid_size', '400');
-    setMeta.run('origin_x', '200');   // the birth house, centre of the grid by default
-    setMeta.run('origin_y', '200');
     setMeta.run('created_at', new Date().toISOString());
     const { counts } = syncVocabulary(db, dbDir);
     // The birth house: the origin of the map and of the quadrants.
@@ -170,6 +168,14 @@ const V11_HABIT = `CREATE TABLE IF NOT EXISTS night_habit (
 );
 CREATE INDEX IF NOT EXISTS ix_night_habit_night ON night_habit(night_id);`;
 
+// v13: the origin is read from the birth house itself. Before, a copy in meta could be wiped by an undo
+// (undoing a new marker restored meta to "empty"), and the quadrants fell back to the grid centre.
+const V13_ORIGIN = `CREATE VIEW v_origin AS
+SELECT COALESCE((SELECT p.x FROM place p JOIN vocab_term k ON k.id = p.kind_term_id
+                  WHERE k.list_id = 'place_kind' AND k.code = 'birth_house' ORDER BY p.id LIMIT 1), 200.0) AS ox,
+       COALESCE((SELECT p.y FROM place p JOIN vocab_term k ON k.id = p.kind_term_id
+                  WHERE k.list_id = 'place_kind' AND k.code = 'birth_house' ORDER BY p.id LIMIT 1), 200.0) AS oy;`;
+
 // v4: people get their own "what does this person stand for" note.
 const V4_PERSON_COLUMNS = [['interpretation', 'TEXT']];
 
@@ -188,7 +194,8 @@ export function migrate(db) {
   const haveNight = hasNight ? cols('night_log') : new Set();
   const missingNight = V11_NIGHT_COLUMNS.filter(([name]) => !haveNight.has(name));
   const hasHabit = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'night_habit'").get();
-  if (!missing.length && !missingPerson.length && hasLink && hasNight && hasPlaceRegion && hasFloor && locFloor && linkFloor && hasTerrain && !missingNight.length && hasHabit) return { migrated: false };
+  const oldOrigin = /\bmeta\b/.test(db.prepare("SELECT sql FROM sqlite_master WHERE type = 'view' AND name = 'v_origin'").get()?.sql ?? 'meta');
+  if (!missing.length && !missingPerson.length && hasLink && hasNight && hasPlaceRegion && hasFloor && locFloor && linkFloor && hasTerrain && !missingNight.length && hasHabit && !oldOrigin) return { migrated: false };
   db.exec('BEGIN IMMEDIATE');
   try {
     for (const [name, def] of missing) db.exec(`ALTER TABLE dream ADD COLUMN ${name} ${def}`);
@@ -201,13 +208,14 @@ export function migrate(db) {
     if (!hasPlaceRegion) db.exec(V8_VIEW);
     if (!hasFloor) db.exec(V9_FLOOR);
     if (!hasTerrain) db.exec(V10_TERRAIN);
+    if (oldOrigin) { db.exec('DROP VIEW IF EXISTS v_origin'); db.exec(V13_ORIGIN); }
     if (!locFloor) db.exec('ALTER TABLE dream_location ADD COLUMN floor INTEGER CHECK (floor IS NULL OR floor BETWEEN -10 AND 10)');
     if (!linkFloor) {
       db.exec('ALTER TABLE place_link ADD COLUMN a_floor INTEGER CHECK (a_floor IS NULL OR a_floor BETWEEN -10 AND 10)');
       db.exec('ALTER TABLE place_link ADD COLUMN b_floor INTEGER CHECK (b_floor IS NULL OR b_floor BETWEEN -10 AND 10)');
     }
-    db.prepare(`INSERT INTO meta(key, value) VALUES ('schema_version', '12') ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run();
+    db.prepare(`INSERT INTO meta(key, value) VALUES ('schema_version', '13') ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run();
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
-  return { migrated: true, added: [...missing, ...missingPerson.map(([n, d]) => ['person.' + n, d]), ...(hasLink ? [] : [['place_link']]), ...(hasNight ? [] : [['night_log']]), ...(hasPlaceRegion ? [] : [['v_place_region']]), ...(hasFloor ? [] : [['place_floor']]), ...(locFloor ? [] : [['dream_location.floor']]), ...(linkFloor ? [] : [['place_link floors']]), ...(hasTerrain ? [] : [['terrain_cell']]), ...missingNight.map(([n]) => ['night_log.' + n]), ...(hasHabit ? [] : [['night_habit']])].map(([n]) => n) };
+  return { migrated: true, added: [...missing, ...missingPerson.map(([n, d]) => ['person.' + n, d]), ...(hasLink ? [] : [['place_link']]), ...(hasNight ? [] : [['night_log']]), ...(hasPlaceRegion ? [] : [['v_place_region']]), ...(hasFloor ? [] : [['place_floor']]), ...(locFloor ? [] : [['dream_location.floor']]), ...(linkFloor ? [] : [['place_link floors']]), ...(hasTerrain ? [] : [['terrain_cell']]), ...missingNight.map(([n]) => ['night_log.' + n]), ...(hasHabit ? [] : [['night_habit']]), ...(oldOrigin ? [['v_origin from the birth house']] : [])].map(([n]) => n) };
 }

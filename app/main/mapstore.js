@@ -189,17 +189,12 @@ export class MapStore extends Store {
       f.x !== undefined || f.y !== undefined ? this.regionAt(p.depth, x, y) : p.region_id,
       f.description !== undefined ? f.description : p.description,
       f.interpretation !== undefined ? f.interpretation : p.interpretation, id);
-    if (f.origin && this.isBirthHouse(id)) this.setOrigin(x, y);
+    // the origin (v_origin) is read from the birth house itself, so moving it moves the quadrants; f.origin is no longer needed
     return true;
   }
 
   isBirthHouse(id) {
     return this.get(`SELECT k.code FROM place p JOIN vocab_term k ON k.id = p.kind_term_id WHERE p.id = ?`, id)?.code === 'birth_house';
-  }
-
-  setOrigin(x, y) {
-    this.run(`INSERT INTO meta(key, value) VALUES ('origin_x', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, String(x));
-    this.run(`INSERT INTO meta(key, value) VALUES ('origin_y', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, String(y));
   }
 
   setDoors(id, depths) {

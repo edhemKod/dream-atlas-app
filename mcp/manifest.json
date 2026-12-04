@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "dream-atlas",
   "display_name": "Dream Atlas",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Log dreams, life events and map locations into your local Dream Atlas database by talking to Claude.",
   "long_description": "Dream Atlas keeps a structured dream journal tied to a map of your dream world. This extension lets Claude read and write that database: log a dream from a chat (a rough quadrant is enough in the morning), place it on the map later, add life events, and ask for summaries. Every tag comes from research-based vocabularies (Hall and Van de Castle, the Typical Dreams Questionnaire, the Willcox Feeling Wheel, WHOQOL). New terms stay proposed until you approve them. There is no delete tool: deleting happens only in the app. The database stays on this computer.",
   "author": {

@@ -478,10 +478,13 @@ END;
 -- Views for the map modes
 -- ---------------------------------------------------------------------------
 
--- The origin: the house you were born in. Stored in meta (origin_x, origin_y), default the grid centre.
+-- The origin: the house you were born in. Read straight from the birth house marker, so the quadrants
+-- always follow the house (an older version kept a copy in meta, which an undo could wipe). Grid centre if missing.
 CREATE VIEW v_origin AS
-SELECT CAST(COALESCE((SELECT value FROM meta WHERE key = 'origin_x'), '200') AS REAL) AS ox,
-       CAST(COALESCE((SELECT value FROM meta WHERE key = 'origin_y'), '200') AS REAL) AS oy;
+SELECT COALESCE((SELECT p.x FROM place p JOIN vocab_term k ON k.id = p.kind_term_id
+                  WHERE k.list_id = 'place_kind' AND k.code = 'birth_house' ORDER BY p.id LIMIT 1), 200.0) AS ox,
+       COALESCE((SELECT p.y FROM place p JOIN vocab_term k ON k.id = p.kind_term_id
+                  WHERE k.list_id = 'place_kind' AND k.code = 'birth_house' ORDER BY p.id LIMIT 1), 200.0) AS oy;
 
 -- Quadrant of any cell around the origin (north up: smaller y is north). Within 2 cells = C.
 -- Regions may overlap, so a place can sit in several. place.region_id keeps the smallest (most specific) one;

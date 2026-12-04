@@ -1,7 +1,7 @@
 {
   "name": "dream-atlas",
   "productName": "Dream Atlas",
-  "version": "0.28.0",
+  "version": "0.28.1",
   "description": "Dream Atlas: a map of your dream world and a dream journal",
   "author": "Aleksandar Narancic",
   "private": true,

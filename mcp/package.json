@@ -1,6 +1,6 @@
 {
   "name": "dream-atlas-mcp",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Dream Atlas Claude desktop extension (MCP server)",
   "main": "server/index.js",
   "scripts": {

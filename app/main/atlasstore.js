@@ -41,7 +41,6 @@ export class AtlasStore extends MapStore {
       { table: 'dream_location', key: ['id'], where: 'place_id = ?', params: [id], keepRows: true },
       { table: 'place_version', key: ['id'], where: 'place_id = ?', params: [id], keepRows: true },
       { table: 'place_floor', key: ['id'], where: 'place_id = ?', params: [id] },
-      { table: 'meta', key: ['key'], where: "key IN ('origin_x', 'origin_y')", params: [] },
     ];
     const regionScopes = (id, depth) => [
       { table: 'region', key: ['id'], where: 'id = ?', params: [id] },
